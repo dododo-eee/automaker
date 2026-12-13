@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클릭.서울 · 급여 스터디</title>
+<style>
+:root {
+  --lemon: #FFFA85;
+  --paper: #FFFEF9;
+  --ink: #191A12;
+  --sub: #52523C;
+  --outer: #E9E9DB;
+  --line: #C9C9B5;
+  --line-strong: #9D9D6E;
+  --lime: #D7F56B;
+  --blue: #3B4FD8;
+  --serif: "KoPub Batang", "KoPubBatang", "KoPubWorld Batang", "Noto Serif KR", "Noto Serif CJK KR", "바탕", "Batang", serif;
+  --sans: "SF Pro KR", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "맑은 고딕", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--outer); color: var(--ink); font: 16px/1.7 var(--sans); word-break: keep-all; }
+a { color: inherit; }
+.page { max-width: 1120px; margin: 0 auto; padding: 16px; }
+
+/* 1. 히어로 + 2. 헤더 (한 덩어리) */
+.top {
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.hero {
+  background: var(--lemon);
+  padding: 56px 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+.hero-eyebrow { font-weight: 700; font-size: 14px; margin: 0 0 16px; }
+.hero h1 {
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(45px, 6.2vw, 77px);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  margin: 0 0 20px;
+}
+.hero-desc { color: var(--sub); font-size: 17px; margin: 0; max-width: 30em; }
+
+/* 히어로 오른쪽 예시 */
+.sample {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 28px;
+  box-shadow: 0 10px 30px rgba(25, 26, 18, 0.08);
+}
+.sample-top { font-size: 12px; font-weight: 700; color: var(--sub); margin: 0 0 14px; }
+.sample-title { font-family: var(--serif); font-weight: 800; font-size: 26px; line-height: 1.25; margin: 0 0 18px; }
+.sample ol { list-style: none; margin: 0; padding: 0; }
+.sample li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
+.sample li b { font-size: 15px; }
+.sample li small { display: block; color: var(--sub); font-size: 13px; }
+.num-lime {
+  flex: none; width: 24px; height: 24px;
+  background: var(--lime); color: var(--ink);
+  font-weight: 800; font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 3px;
+  transform: translateY(5px);
+}
+.num-blue { flex: none; min-width: 34px; color: var(--blue); font-weight: 800; font-size: 22px; line-height: 1; transform: translateY(2px); }
+.sample-bar { height: 4px; background: var(--outer); border-radius: 2px; margin-top: 16px; overflow: hidden; }
+.sample-bar span { display: block; height: 100%; width: 38%; background: var(--blue); }
+.stat-num { font-family: var(--serif); font-weight: 800; font-size: 64px; line-height: 1; margin: 0; }
+.stat-unit { font-size: 18px; font-weight: 700; margin-left: 4px; }
+.stat-cats { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.stat-cats li { font-size: 13px; font-weight: 700; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; }
+
+/* 2. 헤더: 히어로 바로 아래에 붙인다 */
+.site-header {
+  background: var(--paper);
+  border-top: 1px solid var(--line-strong);
+  padding: 0 32px 0 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+.brand { font-family: var(--serif); font-weight: 800; font-size: 22px; text-decoration: none; margin-right: auto; padding: 14px 0; }
+.site-nav { display: flex; gap: 0 28px; flex-wrap: wrap; }
+.site-nav a {
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 17px;
+  padding: 20px 2px 15px;
+  border-bottom: 5px solid transparent;
+}
+.site-nav a:hover { border-bottom-color: var(--line); }
+.site-nav a[aria-current="page"] { border-bottom-color: var(--lime); }
+
+/* 3. 콘텐츠 박스 */
+.box {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 48px;
+  margin-top: 16px;
+}
+.box-title {
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(28px, 3.4vw, 40px);
+  line-height: 1.2;
+  margin: 0 0 32px;
+}
+.cols { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 32px 40px; align-items: start; }
+.item { border-top: 1px solid var(--line); padding-top: 16px; }
+.item-label { font-weight: 700; font-size: 14px; margin: 0 0 6px; }
+.item-sub { font-weight: 700; font-size: 21px; line-height: 1.45; margin: 0 0 8px; }
+.item-desc { color: var(--sub); font-size: 15px; margin: 0; }
+.item-more { display: inline-block; margin-top: 12px; font-weight: 700; font-size: 15px; text-decoration: none; border-bottom: 1px solid var(--ink); }
+.item-more:hover { border-bottom-width: 2px; }
+.item-state { display: inline-block; margin-top: 12px; font-size: 13px; color: var(--sub); }
+
+/* 목록 페이지 */
+.list-tools { display: flex; gap: 12px 16px; flex-wrap: wrap; align-items: center; margin: -8px 0 28px; }
+.search {
+  flex: 1 1 260px;
+  font: inherit; font-size: 15px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 9px 14px;
+}
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  font: inherit; font-size: 14px; font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 14px;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--line-strong); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.list-count { font-size: 14px; color: var(--sub); margin-left: auto; }
+.tutorial-card .item-sub a { text-decoration: none; }
+.tutorial-card .item-sub a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.badge { margin-right: 8px; }
+.tutorial-card time { color: var(--sub); font-weight: 400; }
+.empty { color: var(--sub); padding: 24px 0 8px; border-top: 1px solid var(--line); margin: 0; }
+.empty[hidden] { display: none; }
+
+.site-footer { text-align: center; font-size: 13px; color: var(--sub); padding: 32px 0 24px; }
+.site-footer p { margin: 0; }
+.site-footer a { color: var(--ink); }
+.copyright { margin-top: 4px !important; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (max-width: 880px) {
+  .hero { grid-template-columns: 1fr; padding: 40px 28px; }
+  .site-header { padding: 0 28px; }
+  .box { padding: 32px 24px; }
+  .cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .page { padding: 10px; }
+  .hero h1 { font-size: 38px; }
+  .site-header { padding: 0 16px; gap: 0; }
+  .brand { padding: 12px 0 0; }
+  .site-nav { gap: 0 18px; }
+  .site-nav a { font-size: 15px; padding: 10px 0 9px; border-bottom-width: 4px; }
+  .list-count { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <section class="hero">
+    <div>
+      <p class="hero-eyebrow">자동 재생 안내</p>
+      <h1>급여 스터디</h1>
+      <p class="hero-desc">급여와 수당 업무 절차를 자동 재생 안내로 익힙니다. 지침에 따른 계산과 확인 절차를 단계별로 보여 줍니다.</p>
+    </div>
+    <div class="sample" aria-label="등록된 안내 수">
+      <p class="sample-top">등록된 안내</p>
+      <p class="stat-num"><span id="statNum">0</span><span class="stat-unit">건</span></p>
+      <ul class="stat-cats" id="statCats"></ul>
+    </div>
+    </section>
+
+    <header class="site-header">
+      <a class="brand" href="index.html">클릭.서울</a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="index.html">홈</a>
+        <a href="program.html">자동화 프로그램</a>
+        <a href="aistudy.html">AI 스터디</a>
+        <a href="salarystudy.html" aria-current="page">급여 스터디</a>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    <section class="box">
+      <h2 class="box-title">안내 목록</h2>
+      <div class="list-tools">
+        <input class="search" id="search" type="search" placeholder="제목이나 내용으로 찾기" aria-label="안내 검색">
+        <div class="chips" id="chips" role="group" aria-label="카테고리"></div>
+        <span class="list-count" id="listCount" aria-live="polite"></span>
+      </div>
+      <div class="cols" style="--n:2" id="tutorialGrid">
+<!-- AUTO_LIST_START -->
+
+<!-- AUTO_LIST_END -->
+      </div>
+      <p class="empty" id="empty" hidden></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="mailto:gogoquick@sen.go.kr">gogoquick@sen.go.kr</a></p>
+    <p class="copyright">Copyright © 2026 도도똘이. All rights reserved.</p>
+  </footer>
+</div>
+<script>
+(function () {
+  var grid = document.getElementById('tutorialGrid');
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.tutorial-card'));
+  var search = document.getElementById('search');
+  var chipBox = document.getElementById('chips');
+  var empty = document.getElementById('empty');
+  var count = document.getElementById('listCount');
+  var current = '전체';
+
+  // 카드에서 카테고리를 모은다
+  var cats = [];
+  cards.forEach(function (c) {
+    var k = c.getAttribute('data-category');
+    if (k && cats.indexOf(k) < 0) cats.push(k);
+  });
+  ['전체'].concat(cats).forEach(function (k) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = k;
+    b.setAttribute('aria-pressed', k === current ? 'true' : 'false');
+    b.addEventListener('click', function () { current = k; apply(); });
+    chipBox.appendChild(b);
+  });
+
+  // 히어로 숫자
+  var statNum = document.getElementById('statNum');
+  if (statNum) statNum.textContent = cards.length;
+  var statCats = document.getElementById('statCats');
+  if (statCats) {
+    if (!cats.length) statCats.innerHTML = '<li>준비 중</li>';
+    cats.forEach(function (k) {
+      var li = document.createElement('li');
+      li.textContent = k;
+      statCats.appendChild(li);
+    });
+  }
+
+  function apply() {
+    var q = search.value.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (c) {
+      var okCat = current === '전체' || c.getAttribute('data-category') === current;
+      var okText = !q || c.textContent.toLowerCase().indexOf(q) >= 0;
+      c.hidden = !(okCat && okText);
+      if (!c.hidden) shown++;
+    });
+    Array.prototype.forEach.call(chipBox.children, function (b) {
+      b.setAttribute('aria-pressed', b.textContent === current ? 'true' : 'false');
+    });
+    count.textContent = shown + '건';
+    empty.hidden = shown > 0;
+    empty.textContent = cards.length ? '조건에 맞는 안내가 없습니다.' : '아직 올라온 안내가 없습니다.';
+  }
+  search.addEventListener('input', apply);
+  apply();
+})();
+</script>
+</body>
+</html>

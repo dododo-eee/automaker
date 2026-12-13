@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클릭.서울 · 홈</title>
+<style>
+:root {
+  --lemon: #FFFA85;
+  --paper: #FFFEF9;
+  --ink: #191A12;
+  --sub: #52523C;
+  --outer: #E9E9DB;
+  --line: #C9C9B5;
+  --line-strong: #9D9D6E;
+  --lime: #D7F56B;
+  --blue: #3B4FD8;
+  --serif: "KoPub Batang", "KoPubBatang", "KoPubWorld Batang", "Noto Serif KR", "Noto Serif CJK KR", "바탕", "Batang", serif;
+  --sans: "SF Pro KR", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "맑은 고딕", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--outer); color: var(--ink); font: 16px/1.7 var(--sans); word-break: keep-all; }
+a { color: inherit; }
+.page { max-width: 1120px; margin: 0 auto; padding: 16px; }
+
+/* 1. 히어로 + 2. 헤더 (한 덩어리) */
+.top {
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.hero {
+  background: var(--lemon);
+  padding: 56px 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+.hero-eyebrow { font-weight: 700; font-size: 14px; margin: 0 0 16px; }
+.hero h1 {
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(45px, 6.2vw, 77px);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  margin: 0 0 20px;
+}
+.hero-desc { color: var(--sub); font-size: 17px; margin: 0; max-width: 30em; }
+
+/* 히어로 오른쪽 예시 */
+.sample {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 28px;
+  box-shadow: 0 10px 30px rgba(25, 26, 18, 0.08);
+}
+.sample-top { font-size: 12px; font-weight: 700; color: var(--sub); margin: 0 0 14px; }
+.sample-title { font-family: var(--serif); font-weight: 800; font-size: 26px; line-height: 1.25; margin: 0 0 18px; }
+.sample ol { list-style: none; margin: 0; padding: 0; }
+.sample li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
+.sample li b { font-size: 15px; }
+.sample li small { display: block; color: var(--sub); font-size: 13px; }
+.num-lime {
+  flex: none; width: 24px; height: 24px;
+  background: var(--lime); color: var(--ink);
+  font-weight: 800; font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 3px;
+  transform: translateY(5px);
+}
+.num-blue { flex: none; min-width: 34px; color: var(--blue); font-weight: 800; font-size: 22px; line-height: 1; transform: translateY(2px); }
+.sample-bar { height: 4px; background: var(--outer); border-radius: 2px; margin-top: 16px; overflow: hidden; }
+.sample-bar span { display: block; height: 100%; width: 38%; background: var(--blue); }
+.stat-num { font-family: var(--serif); font-weight: 800; font-size: 64px; line-height: 1; margin: 0; }
+.stat-unit { font-size: 18px; font-weight: 700; margin-left: 4px; }
+.stat-cats { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.stat-cats li { font-size: 13px; font-weight: 700; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; }
+
+/* 2. 헤더: 히어로 바로 아래에 붙인다 */
+.site-header {
+  background: var(--paper);
+  border-top: 1px solid var(--line-strong);
+  padding: 0 32px 0 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+.brand { font-family: var(--serif); font-weight: 800; font-size: 22px; text-decoration: none; margin-right: auto; padding: 14px 0; }
+.site-nav { display: flex; gap: 0 28px; flex-wrap: wrap; }
+.site-nav a {
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 17px;
+  padding: 20px 2px 15px;
+  border-bottom: 5px solid transparent;
+}
+.site-nav a:hover { border-bottom-color: var(--line); }
+.site-nav a[aria-current="page"] { border-bottom-color: var(--lime); }
+
+/* 3. 콘텐츠 박스 */
+.box {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 48px;
+  margin-top: 16px;
+}
+.box-title {
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(28px, 3.4vw, 40px);
+  line-height: 1.2;
+  margin: 0 0 32px;
+}
+.cols { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 32px 40px; align-items: start; }
+.item { border-top: 1px solid var(--line); padding-top: 16px; }
+.item-label { font-weight: 700; font-size: 14px; margin: 0 0 6px; }
+.item-sub { font-weight: 700; font-size: 21px; line-height: 1.45; margin: 0 0 8px; }
+.item-desc { color: var(--sub); font-size: 15px; margin: 0; }
+.item-more { display: inline-block; margin-top: 12px; font-weight: 700; font-size: 15px; text-decoration: none; border-bottom: 1px solid var(--ink); }
+.item-more:hover { border-bottom-width: 2px; }
+.item-state { display: inline-block; margin-top: 12px; font-size: 13px; color: var(--sub); }
+
+/* 목록 페이지 */
+.list-tools { display: flex; gap: 12px 16px; flex-wrap: wrap; align-items: center; margin: -8px 0 28px; }
+.search {
+  flex: 1 1 260px;
+  font: inherit; font-size: 15px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 9px 14px;
+}
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  font: inherit; font-size: 14px; font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 14px;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--line-strong); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.list-count { font-size: 14px; color: var(--sub); margin-left: auto; }
+.tutorial-card .item-sub a { text-decoration: none; }
+.tutorial-card .item-sub a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.badge { margin-right: 8px; }
+.tutorial-card time { color: var(--sub); font-weight: 400; }
+.empty { color: var(--sub); padding: 24px 0 8px; border-top: 1px solid var(--line); margin: 0; }
+.empty[hidden] { display: none; }
+
+.site-footer { text-align: center; font-size: 13px; color: var(--sub); padding: 32px 0 24px; }
+.site-footer p { margin: 0; }
+.site-footer a { color: var(--ink); }
+.copyright { margin-top: 4px !important; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (max-width: 880px) {
+  .hero { grid-template-columns: 1fr; padding: 40px 28px; }
+  .site-header { padding: 0 28px; }
+  .box { padding: 32px 24px; }
+  .cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .page { padding: 10px; }
+  .hero h1 { font-size: 38px; }
+  .site-header { padding: 0 16px; gap: 0; }
+  .brand { padding: 12px 0 0; }
+  .site-nav { gap: 0 18px; }
+  .site-nav a { font-size: 15px; padding: 10px 0 9px; border-bottom-width: 4px; }
+  .list-count { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <section class="hero">
+    <div>
+      <p class="hero-eyebrow">행정실 업무 안내</p>
+      <h1>보고 따라 하면<br>바로 되는 업무</h1>
+      <p class="hero-desc">업무 자동화 프로그램과 AI·급여 업무 안내를 한곳에 모았습니다. 안내는 단계별로 자동 재생되어 화면을 보며 그대로 따라 할 수 있습니다.</p>
+    </div>
+    <div class="sample" aria-label="튜토리얼 화면 예시">
+      <p class="sample-top">튜토리얼 미리보기</p>
+      <p class="sample-title">세 단계로<br>따라 해 보세요.</p>
+      <ol>
+        <li><span class="num-lime">1</span><span><b>자료 준비하기</b><small>필요한 화면과 파일을 확인합니다.</small></span></li>
+        <li><span class="num-lime">2</span><span><b>화면 따라 하기</b><small>표시된 곳을 차례로 누릅니다.</small></span></li>
+        <li><span class="num-lime">3</span><span><b>결과 확인하기</b><small>마지막 화면과 비교합니다.</small></span></li>
+      </ol>
+      <div class="sample-bar"><span></span></div>
+    </div>
+    </section>
+
+    <header class="site-header">
+      <a class="brand" href="index.html">클릭.서울</a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="index.html" aria-current="page">홈</a>
+        <a href="program.html">자동화 프로그램</a>
+        <a href="aistudy.html">AI 스터디</a>
+        <a href="salarystudy.html">급여 스터디</a>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    <section class="box">
+      <h2 class="box-title">둘러보기</h2>
+      <div class="cols" style="--n:3">
+      <article class="item">
+        <p class="item-label">자동화 프로그램</p>
+        <h3 class="item-sub">PC에서 바로 쓰는 업무 도구</h3>
+        <p class="item-desc">자료를 서식에 채우는 프로그램과 개인정보를 가리는 도구를 내려받습니다.</p>
+        <a class="item-more" href="program.html">자동화 프로그램 보기 →</a>
+      </article>
+      <article class="item">
+        <p class="item-label">AI 스터디</p>
+        <h3 class="item-sub">업무에 AI를 쓰는 방법</h3>
+        <p class="item-desc">자료 정리, 문서 초안 작성처럼 행정 업무에 AI를 활용하는 절차를 익힙니다.</p>
+        <a class="item-more" href="aistudy.html">AI 스터디 보기 →</a>
+      </article>
+      <article class="item">
+        <p class="item-label">급여 스터디</p>
+        <h3 class="item-sub">급여·수당 업무 절차</h3>
+        <p class="item-desc">지침에 따라 급여와 수당을 계산하고 확인하는 절차를 단계별로 익힙니다.</p>
+        <a class="item-more" href="salarystudy.html">급여 스터디 보기 →</a>
+      </article>
+      </div>
+    </section>
+
+    <section class="box">
+      <h2 class="box-title">이용 안내</h2>
+      <div class="cols" style="--n:2">
+      <article class="item">
+        <p class="item-label">자동 재생</p>
+        <h3 class="item-sub">단계마다 자동으로 넘어갑니다.</h3>
+        <p class="item-desc">일시정지, 이전, 다음 단추로 원하는 단계를 직접 볼 수도 있습니다.</p>
+      </article>
+      <article class="item">
+        <p class="item-label">개인정보</p>
+        <h3 class="item-sub">모든 화면은 개인정보를 가린 뒤 올립니다.</h3>
+        <p class="item-desc">성명, 주민등록번호, 계좌번호 같은 정보는 PC에서 가린 뒤에 안내를 만듭니다.</p>
+      </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="mailto:gogoquick@sen.go.kr">gogoquick@sen.go.kr</a></p>
+    <p class="copyright">Copyright © 2026 도도똘이. All rights reserved.</p>
+  </footer>
+</div>
+
+</body>
+</html>

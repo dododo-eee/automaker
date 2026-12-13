@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클릭.서울 튜토리얼 생성기</title>
+<style>
+:root {
+  --lemon: #FFFA85;
+  --paper: #FFFEF9;
+  --ink: #191A12;
+  --sub: #52523C;
+  --outer: #E9E9DB;
+  --line: #C9C9B5;
+  --line-strong: #9D9D6E;
+  --lime: #D7F56B;
+  --warn-bg: #FBEFD9;
+  --warn: #7A5418;
+  --err-bg: #F8E4E1;
+  --err: #8E2F22;
+  --ok-bg: #EEF5D8;
+  --ok: #4C6420;
+  --serif: "KoPub Batang", "KoPubBatang", "KoPubWorld Batang", "Noto Serif KR", "Noto Serif CJK KR", "바탕", "Batang", serif;
+  --sans: "SF Pro KR", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "맑은 고딕", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--outer); color: var(--ink); font: 15px/1.65 var(--sans); word-break: keep-all; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.page { max-width: 1120px; margin: 0 auto; padding: 16px; }
+
+/* 머리 */
+.top { border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.hero { background: var(--lemon); padding: 32px 48px 28px; }
+.hero-eyebrow { font-weight: 700; font-size: 14px; margin: 0 0 8px; }
+.hero h1 { font-family: var(--serif); font-weight: 800; font-size: clamp(32px, 4.4vw, 48px); line-height: 1.16; margin: 0 0 10px; }
+.hero-desc { color: var(--sub); margin: 0; max-width: 46em; }
+.toolbar { background: var(--paper); border-top: 1px solid var(--line-strong); padding: 12px 48px; display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; }
+.toolbar .save-state { margin-left: auto; font-size: 13px; color: var(--sub); }
+
+.btn { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--paper); font-weight: 700; font-size: 14px; cursor: pointer; }
+.btn:hover { background: #F6F6EA; }
+.btn.main { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn.main:hover { background: #33342a; }
+.btn.small { padding: 3px 10px; font-size: 13px; }
+.btn.danger { color: var(--err); }
+.btn:disabled { opacity: .4; cursor: default; }
+
+/* 박스 */
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 36px 48px 40px; margin-top: 16px; }
+.box-title { font-family: var(--serif); font-weight: 800; font-size: clamp(24px, 2.8vw, 32px); line-height: 1.2; margin: 0 0 6px; }
+.box-desc { color: var(--sub); font-size: 14px; margin: 0 0 24px; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
+.full { grid-column: 1 / -1; }
+.field label, .field .label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.field small { display: block; color: var(--sub); font-size: 12px; margin-top: 3px; }
+.field input[type="text"], .field input[type="number"], .field input[type="date"], .field textarea, .field select {
+  width: 100%; background: #fff; border: 1px solid var(--line-strong); border-radius: 6px; padding: 7px 10px; font-size: 14px;
+}
+.field textarea { resize: vertical; min-height: 64px; }
+.field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--ink); outline-offset: 0; }
+.field input.bad { border-color: var(--err); background: var(--err-bg); }
+.radios { display: flex; gap: 16px; padding-top: 4px; }
+.radios label { font-weight: 400; display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+.radios input { accent-color: var(--ink); }
+.name-row { display: flex; gap: 6px; align-items: center; }
+.name-row input[type="date"] { width: 160px; flex: none; }
+.name-row span { flex: none; color: var(--sub); }
+.filename { font-family: Consolas, "D2Coding", monospace; font-size: 13px; background: #F6F6EA; padding: 1px 6px; border-radius: 4px; }
+
+/* 단계 카드 */
+.step { border-top: 1px solid var(--line); padding: 20px 0 24px; }
+.step:first-of-type { border-top-color: var(--line-strong); }
+.step-head { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.step-no { font-weight: 800; font-size: 26px; line-height: 1; min-width: 40px; }
+.step-head h3 { margin: 0; font-size: 16px; flex: 1; }
+.step-head .btns { display: flex; gap: 6px; }
+.step-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 28px; }
+.step-fields { display: grid; gap: 12px; align-content: start; }
+.dur-row { display: grid; grid-template-columns: 1fr 120px; gap: 12px; }
+
+/* 이미지 + 강조 박스 그리기 */
+.shot-area { border: 1px dashed var(--line-strong); border-radius: 6px; background: #fff; padding: 10px; }
+.shot-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 180px; color: var(--sub); font-size: 13px; text-align: center; }
+.shot { position: relative; user-select: none; touch-action: none; cursor: crosshair; }
+.shot img { display: block; width: 100%; height: auto; pointer-events: none; }
+.mark { position: absolute; outline: 3px solid var(--ink); border-radius: 3px; }
+.mark span { position: absolute; top: -12px; right: -10px; background: var(--lime); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 1; padding: 4px 6px; border-radius: 3px; white-space: nowrap; }
+.mark.draft { outline-style: dashed; }
+.shot-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--sub); }
+.marks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.marks li { display: flex; gap: 8px; align-items: center; }
+.marks .num { flex: none; width: 22px; height: 22px; border-radius: 3px; background: var(--lime); font-weight: 800; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+.marks input { flex: 1; background: #fff; border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px 8px; font-size: 13px; }
+
+.add-row { margin-top: 8px; }
+
+/* 비고 */
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
+.note { display: flex; gap: 10px; align-items: flex-start; border-top: 1px solid var(--line); padding-top: 12px; }
+.note .num { flex: none; width: 24px; height: 24px; margin-top: 4px; border-radius: 3px; background: var(--lime); font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+.note textarea { flex: 1; width: 100%; min-height: 70px; resize: vertical; background: #fff; border: 1px solid var(--line-strong); border-radius: 6px; padding: 7px 10px; font-size: 14px; }
+
+/* 점검 */
+.check-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; }
+.check-list li { padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+.check-list .ok { background: var(--ok-bg); color: var(--ok); }
+.check-list .warn { background: var(--warn-bg); color: var(--warn); }
+.check-list .err { background: var(--err-bg); color: var(--err); }
+.check-list code { font-family: Consolas, monospace; font-size: 13px; background: rgba(255,255,255,.6); padding: 0 4px; border-radius: 3px; }
+.confirm { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 8px 0; }
+.confirm input { margin-top: 4px; accent-color: var(--ink); }
+.final { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+.final .size { font-size: 13px; color: var(--sub); }
+
+/* 미리보기 */
+.preview { position: fixed; inset: 0; background: rgba(25, 26, 18, .55); display: flex; flex-direction: column; padding: 16px; z-index: 50; }
+.preview[hidden] { display: none; }
+.preview-bar { display: flex; justify-content: space-between; align-items: center; background: var(--paper); border-radius: 8px 8px 0 0; padding: 8px 12px; font-weight: 700; }
+.preview iframe { flex: 1; width: 100%; border: 0; background: var(--outer); border-radius: 0 0 8px 8px; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); font-size: 14px; padding: 8px 16px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 60; }
+.toast.show { opacity: 1; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (max-width: 860px) {
+  .hero, .toolbar { padding-left: 24px; padding-right: 24px; }
+  .box { padding: 28px 24px; }
+  .grid, .step-body, .notes { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <section class="hero">
+      <p class="hero-eyebrow">클릭.서울 · PC에서만 동작</p>
+      <h1>튜토리얼 생성기</h1>
+      <p class="hero-desc">내용을 입력하고 캡처 이미지를 넣으면 자동 재생 튜토리얼 HTML 파일을 만듭니다. 입력한 내용과 이미지는 이 PC 밖으로 나가지 않습니다.</p>
+    </section>
+    <div class="toolbar">
+      <button type="button" class="btn" id="btnNew">새로 만들기</button>
+      <button type="button" class="btn" id="btnOpen">기존 튜토리얼 불러오기</button>
+      <button type="button" class="btn" id="btnPreview">미리보기</button>
+      <input type="file" id="fileOpen" accept=".html,text/html" hidden>
+      <span class="save-state" id="saveState"></span>
+    </div>
+  </div>
+
+  <main>
+    <section class="box">
+      <h2 class="box-title">기본 정보</h2>
+      <p class="box-desc">목록 페이지의 카드와 튜토리얼 맨 위에 나오는 내용입니다.</p>
+      <div class="grid">
+        <div class="field">
+          <span class="label">게시할 곳</span>
+          <div class="radios">
+            <label><input type="radio" name="section" value="aistudy" data-k="section"> AI 스터디</label>
+            <label><input type="radio" name="section" value="salarystudy" data-k="section"> 급여 스터디</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fCategory">카테고리</label>
+          <input type="text" id="fCategory" data-k="category" list="catList" placeholder="예: 자료 정리">
+          <datalist id="catList">
+            <option value="자료 정리"><option value="문서 작성"><option value="프롬프트"><option value="급여·수당"><option value="복무·인사"><option value="연말정산">
+          </datalist>
+        </div>
+        <div class="field full">
+          <label for="fTitle">제목</label>
+          <input type="text" id="fTitle" data-k="title" placeholder="예: 회의 자료를 AI로 요약하기">
+        </div>
+        <div class="field full">
+          <label for="fSummary">한 줄 요약</label>
+          <input type="text" id="fSummary" data-k="summary" placeholder="예: 개인정보를 가린 자료로 요약을 요청하고 결과를 원문과 대조하는 절차">
+        </div>
+        <div class="field full">
+          <label for="fSlug">파일 이름</label>
+          <div class="name-row">
+            <input type="date" id="fDate" data-k="fileDate" aria-label="파일 날짜">
+            <span>_</span>
+            <input type="text" id="fSlug" data-k="slug" placeholder="meeting_summary" autocomplete="off" spellcheck="false">
+            <span>.html</span>
+          </div>
+          <small>영문 소문자, 숫자, _ 만 씁니다. 같은 튜토리얼을 고쳐 다시 올릴 때는 이름을 바꾸지 마세요. 만들어질 파일: <span class="filename" id="fileName"></span></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="box">
+      <h2 class="box-title">단계</h2>
+      <p class="box-desc">캡처 이미지를 넣은 뒤 이미지 위를 드래그하면 강조 박스가 생깁니다. 이미지는 마스킹 도구로 개인정보를 가린 것만 넣으세요.</p>
+      <div id="steps"></div>
+      <div class="add-row"><button type="button" class="btn" id="btnAddStep">+ 단계 추가</button></div>
+    </section>
+
+    <section class="box">
+      <h2 class="box-title">비고</h2>
+      <p class="box-desc">튜토리얼 맨 아래 비고 박스에 번호와 함께 나옵니다. 빈칸은 나오지 않습니다.</p>
+      <div class="notes" id="notes"></div>
+    </section>
+
+    <section class="box">
+      <h2 class="box-title">점검 후 내려받기</h2>
+      <p class="box-desc">내려받기 전에 빠진 내용과 개인정보 모양(주민등록번호, 전화번호, 계좌번호, 이메일)을 검사합니다.</p>
+      <ul class="check-list" id="checks"></ul>
+      <label class="confirm" id="confirmImgRow"><input type="checkbox" id="confirmImg"> <span>넣은 이미지는 모두 마스킹 도구로 성명, 주민등록번호, 전화번호, 계좌번호 등을 가린 것입니다.</span></label>
+      <label class="confirm" id="confirmPiiRow" hidden><input type="checkbox" id="confirmPii"> <span>위에 표시된 값은 실제 개인정보가 아니라 기관 대표번호나 지어낸 예시입니다.</span></label>
+      <div class="final">
+        <button type="button" class="btn main" id="btnDownload">HTML 내려받기</button>
+        <span class="size" id="sizeInfo"></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="preview" id="preview" hidden>
+  <div class="preview-bar"><span>미리보기 (목록 링크는 동작하지 않습니다)</span><button type="button" class="btn small" id="btnClosePreview">닫기</button></div>
+  <iframe id="previewFrame" title="튜토리얼 미리보기" sandbox="allow-scripts"></iframe>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// 튜토리얼 템플릿: build_builder.py가 tutorial_template.html을 넣는다. 직접 고치지 않는다.
+var TEMPLATE = /*TEMPLATE_START*/"<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>(예시) 회의 자료를 AI로 요약하기<\/title>\n<style>\n:root {\n  --lemon: #FFFA85;\n  --paper: #FFFEF9;\n  --ink: #191A12;\n  --sub: #52523C;\n  --outer: #E9E9DB;\n  --line: #C9C9B5;\n  --line-strong: #9D9D6E;\n  --lime: #D7F56B; /* 헤더 메뉴 선택 줄, 화면 예시 번호표, 비고 번호 */\n  --serif: \"KoPub Batang\", \"KoPubBatang\", \"KoPubWorld Batang\", \"Noto Serif KR\", \"Noto Serif CJK KR\", \"바탕\", \"Batang\", serif;\n  --sans: \"SF Pro KR\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Noto Sans CJK KR\", \"맑은 고딕\", \"Malgun Gothic\", system-ui, sans-serif;\n}\n* { box-sizing: border-box; }\nbody { margin: 0; background: var(--outer); color: var(--ink); font: 16px/1.7 var(--sans); word-break: keep-all; }\na { color: inherit; }\nbutton { font: inherit; color: inherit; }\n.page { max-width: 1120px; margin: 0 auto; padding: 16px; }\n\n/* 히어로 + 헤더 */\n.top { border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }\n.hero { background: var(--lemon); padding: 36px 48px 32px; }\n.back { display: inline-block; font-size: 14px; font-weight: 700; text-decoration: none; margin-bottom: 18px; border-bottom: 1px solid var(--ink); }\n.hero-eyebrow { font-weight: 700; font-size: 14px; margin: 0 0 10px; }\n.hero h1 { font-family: var(--serif); font-weight: 800; font-size: clamp(32px, 4.4vw, 52px); line-height: 1.18; letter-spacing: -0.02em; margin: 0 0 12px; }\n.hero-desc { color: var(--sub); font-size: 16px; margin: 0; max-width: 40em; }\n\n.site-header {\n  background: var(--paper);\n  border-top: 1px solid var(--line-strong);\n  padding: 0 32px 0 48px;\n  display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap;\n}\n.brand { font-family: var(--serif); font-weight: 800; font-size: 22px; text-decoration: none; margin-right: auto; padding: 14px 0; }\n.site-nav { display: flex; gap: 0 28px; flex-wrap: wrap; }\n.site-nav a { text-decoration: none; font-weight: 700; font-size: 17px; padding: 20px 2px 15px; border-bottom: 5px solid transparent; }\n.site-nav a:hover { border-bottom-color: var(--line); }\n.site-nav a[aria-current=\"page\"] { border-bottom-color: var(--lime); }\n\n/* 플레이어 박스 */\n.box { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; margin-top: 16px; }\n.player { padding: 0 0 8px; overflow: hidden; }\n\n/* 상단 진행바: 단계마다 한 칸 */\n.bars { display: flex; gap: 6px; padding: 24px 48px 0; }\n.bar { flex: 1; height: 6px; background: var(--outer); border-radius: 3px; overflow: hidden; padding: 0; border: 0; cursor: pointer; }\n.bar span { display: block; height: 100%; width: 0; background: var(--ink); }\n\n.stage { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; padding: 32px 48px 32px; align-items: start; }\n.step-text { border-top: 1px solid var(--line); padding-top: 16px; }\n.step-count { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; }\n.step-no { color: var(--ink); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em; }\n.step-total { color: var(--sub); font-weight: 700; font-size: 15px; }\n.step-title { font-family: var(--serif); font-weight: 800; font-size: clamp(26px, 2.8vw, 34px); line-height: 1.25; margin: 8px 0 12px; }\n.step-desc { font-size: 16px; color: var(--ink); margin: 0; }\n.step-hint { margin: 18px 0 0; padding: 12px 14px; border-left: 4px solid var(--line-strong); background: #F6F6EA; font-size: 14px; color: var(--sub); }\n.step-hint b { color: var(--ink); margin-right: 6px; }\n\n/* 화면 예시 */\n.screen { border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; overflow: hidden; box-shadow: 0 10px 30px rgba(25, 26, 18, 0.08); }\n.screen-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: var(--outer); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--sub); font-weight: 700; }\n.screen-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }\n.screen-bar span { margin-left: 8px; }\n.screen-body { position: relative; padding: 18px; min-height: 320px; font-size: 14px; }\n.screen-body img { display: block; width: 100%; height: auto; }\n.screen-body.has-img { padding: 0; min-height: 0; }\n.shot { position: relative; }\n.shot .mark { position: absolute; outline-offset: 0; }\n.shot .mark.label-in::after { top: 4px; right: 4px; }\n.stage.no-screen { grid-template-columns: 1fr; }\n.stage.no-screen .screen { display: none; }\n.fade { animation: fade .18s ease-out; }\n@keyframes fade { from { opacity: 0; } to { opacity: 1; } }\n\n/* 강조 박스: 먹색 테두리 + 연두 번호표 */\n.hl { position: relative; outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }\n.hl[data-label]::after {\n  content: attr(data-label);\n  position: absolute; top: -14px; right: -12px;\n  background: var(--lime); color: var(--ink);\n  font-size: 12px; font-weight: 800; line-height: 1;\n  padding: 5px 7px; border-radius: 3px;\n  white-space: nowrap;\n}\n\n/* 화면 예시에 쓰는 부품 */\n.m-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }\n.m-panel { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--paper); }\n.m-panel h4 { margin: 0 0 6px; font-size: 12px; color: var(--sub); }\n.m-panel p { margin: 0; font-size: 13px; line-height: 1.8; }\n.m-btn { display: inline-block; margin-top: 14px; padding: 6px 14px; border-radius: 6px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 13px; }\n.m-chat { display: grid; grid-template-columns: 120px 1fr; gap: 14px; min-height: 284px; }\n.m-side { border-right: 1px solid var(--line); padding-right: 12px; font-size: 13px; color: var(--sub); }\n.m-side .m-new { display: block; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink); font-weight: 700; margin-bottom: 12px; text-align: center; }\n.m-side p { margin: 0 0 6px; }\n.m-main { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }\n.m-empty { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--sub); font-size: 13px; }\n.m-input { border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--ink); background: var(--paper); display: flex; gap: 10px; align-items: flex-end; }\n.m-input p { margin: 0; flex: 1; }\n.m-input .m-send { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--paper); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }\n.m-bubble { align-self: flex-start; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; }\n.m-bubble.me { align-self: flex-end; background: #F6F6EA; }\n.m-bubble ol { margin: 0; padding-left: 18px; }\n.m-muted { color: var(--sub); }\n\n/* 조작 줄 */\n.controls { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 16px 48px 24px; border-top: 1px solid var(--line); }\n.play { width: 40px; height: 40px; padding: 0; margin-left: -8px; border: 0; background: none; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; }\n.play:hover { background: #F6F6EA; }\n.play svg { width: 22px; height: 22px; display: block; }\n.play .i-play { display: none; }\n.play.is-paused .i-play { display: block; }\n.play.is-paused .i-pause { display: none; }\n.dots { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }\n.dot { width: 30px; height: 30px; border-radius: 3px; border: 1px solid var(--line); background: transparent; font-weight: 800; font-size: 13px; cursor: pointer; padding: 0; }\n.dot.done { background: #F6F6EA; }\n.dot[aria-current=\"step\"] { background: var(--lemon); border-color: var(--line-strong); }\n.time { font-size: 13px; color: var(--sub); }\n\n/* 전체 단계 목록 */\n.notes-box { padding: 40px 48px; }\n.box-title { font-family: var(--serif); font-weight: 800; font-size: clamp(24px, 2.8vw, 32px); line-height: 1.2; margin: 0 0 20px; }\n.note-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }\n.note-list li { border-top: 1px solid var(--line); padding: 14px 0 16px; display: flex; gap: 12px; align-items: flex-start; }\n.note-num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 3px; background: var(--lime); color: var(--ink); font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }\n.note-text { margin: 0; font-size: 15px; color: var(--ink); white-space: pre-line; }\n\n.site-footer { text-align: center; font-size: 13px; color: var(--sub); padding: 32px 0 24px; }\n.site-footer p { margin: 0; }\n.site-footer a { color: var(--ink); }\n.copyright { margin-top: 4px !important; }\n\n:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }\n.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }\n\n@media (max-width: 880px) {\n  .hero { padding: 28px 24px; }\n  .site-header { padding: 0 24px; }\n  .bars { padding: 20px 24px 0; }\n  .stage { grid-template-columns: 1fr; padding: 24px; gap: 24px; }\n  .controls { padding: 16px 24px 20px; }\n  .notes-box { padding: 28px 24px; }\n  .note-list { grid-template-columns: 1fr; }\n}\n@media (max-width: 560px) {\n  .page { padding: 10px; }\n  .site-header { padding: 0 16px; gap: 0; }\n  .brand { padding: 12px 0 0; }\n  .site-nav { gap: 0 18px; }\n  .site-nav a { font-size: 15px; padding: 10px 0 9px; border-bottom-width: 4px; }\n  .m-cols, .m-chat { grid-template-columns: 1fr; }\n  .m-side { border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 10px; }\n  .dots { margin-left: 0; width: 100%; }\n}\n@media (prefers-reduced-motion: reduce) { .fade { animation: none; } }\n<\/style>\n<\/head>\n<body>\n<div class=\"page\">\n\n  <div class=\"top\">\n    <section class=\"hero\">\n      <a class=\"back\" id=\"backLink\" href=\"../aistudy.html\">← AI 스터디 목록<\/a>\n      <p class=\"hero-eyebrow\" id=\"tEyebrow\"><\/p>\n      <h1 id=\"tTitle\"><\/h1>\n      <p class=\"hero-desc\" id=\"tSummary\"><\/p>\n    <\/section>\n    <header class=\"site-header\">\n      <a class=\"brand\" href=\"../index.html\">클릭.서울<\/a>\n      <nav class=\"site-nav\" aria-label=\"주요 메뉴\">\n        <a href=\"../index.html\">홈<\/a>\n        <a href=\"../program.html\">자동화 프로그램<\/a>\n        <a href=\"../aistudy.html\" data-section=\"aistudy\">AI 스터디<\/a>\n        <a href=\"../salarystudy.html\" data-section=\"salarystudy\">급여 스터디<\/a>\n      <\/nav>\n    <\/header>\n  <\/div>\n\n  <main>\n    <section class=\"box player\" aria-label=\"자동 재생 안내\">\n      <div class=\"bars\" id=\"bars\"><\/div>\n      <div class=\"stage\" id=\"stage\">\n        <div class=\"step-text\">\n          <p class=\"step-count\"><span class=\"step-no\" id=\"sNo\"><\/span><span class=\"step-total\" id=\"sTotal\"><\/span><\/p>\n          <h2 class=\"step-title\" id=\"sTitle\" aria-live=\"polite\"><\/h2>\n          <p class=\"step-desc\" id=\"sDesc\"><\/p>\n          <p class=\"step-hint\" id=\"sHint\"><b>도움말<\/b><span><\/span><\/p>\n        <\/div>\n        <div class=\"screen\">\n          <div class=\"screen-bar\"><i><\/i><i><\/i><i><\/i><span id=\"sScreenTitle\"><\/span><\/div>\n          <div class=\"screen-body\" id=\"sScreen\"><\/div>\n        <\/div>\n      <\/div>\n      <div class=\"controls\">\n        <button type=\"button\" class=\"play\" id=\"btnPlay\" aria-label=\"일시정지\">\n          <svg class=\"i-pause\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"4.5\" height=\"16\" rx=\"1\" fill=\"currentColor\"/><rect x=\"14.5\" y=\"4\" width=\"4.5\" height=\"16\" rx=\"1\" fill=\"currentColor\"/><\/svg>\n          <svg class=\"i-play\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z\" fill=\"currentColor\"/><\/svg>\n        <\/button>\n        <span class=\"time\" id=\"sTime\"><\/span>\n        <div class=\"dots\" id=\"dots\" role=\"group\" aria-label=\"단계 바로가기\"><\/div>\n      <\/div>\n    <\/section>\n\n    <section class=\"box notes-box\" id=\"notesBox\">\n      <h2 class=\"box-title\">비고<\/h2>\n      <ul class=\"note-list\" id=\"noteList\"><\/ul>\n    <\/section>\n  <\/main>\n\n  <footer class=\"site-footer\">\n    <p><a href=\"mailto:gogoquick@sen.go.kr\">gogoquick@sen.go.kr<\/a><\/p>\n    <p class=\"copyright\">Copyright © 2026 도도똘이. All rights reserved.<\/p>\n  <\/footer>\n<\/div>\n\n<\!-- 튜토리얼 내용: 생성기는 아래 데이터만 바꿔 끼운다 -->\n<script type=\"application/json\" id=\"tutorial-data\">\n{\n  \"section\": \"aistudy\",\n  \"category\": \"자료 정리\",\n  \"title\": \"(예시) 회의 자료를 AI로 요약하기\",\n  \"summary\": \"개인정보를 가린 자료로 요약을 요청하고, 결과를 원문과 대조해 고치는 절차입니다.\",\n  \"notes\": [\n    \"기관의 AI 활용 지침과 사용이 허용된 서비스를 먼저 확인합니다.\",\n    \"성명, 주민등록번호, 연락처, 계좌번호가 들어 있는 원본은 AI에 붙여 넣지 않습니다.\",\n    \"요약 결과의 숫자, 날짜, 결정 사항은 반드시 원문과 대조합니다.\",\n    \"완성한 요약은 업무 담당자가 최종 확인한 뒤 사용합니다.\"\n  ],\n  \"steps\": [\n    {\n      \"title\": \"자료의 개인정보 먼저 바꾸기\",\n      \"desc\": \"회의 자료의 성명과 연락처를 텍스트 가명·숫자 바꾸기 도구로 바꿉니다. 원본은 PC에만 둡니다.\",\n      \"hint\": \"AI에는 바꾼 자료만 붙여 넣습니다.\",\n      \"screenTitle\": \"텍스트 가명·숫자 바꾸기\",\n      \"duration\": 6000,\n      \"mock\": \"<div class=\\\"m-cols\\\"><div class=\\\"m-panel\\\"><h4>원본<\/h4><p>참석: 김민수 주무관, 이서연 실장<br>연락처: 010-1234-5678<br>안건: 겨울방학 시설 공사 일정<\/p><\/div><div class=\\\"m-panel hl\\\" data-label=\\\"바뀐 결과\\\"><h4>바꾼 자료<\/h4><p>참석: 가명1 주무관, 가명2 실장<br>연락처: 010-0000-0000<br>안건: 겨울방학 시설 공사 일정<\/p><\/div><\/div><span class=\\\"m-btn\\\">바꾸기<\/span>\"\n    },\n    {\n      \"title\": \"AI 대화창 열기\",\n      \"desc\": \"기관에서 사용이 허용된 AI 서비스를 열고 새 대화를 시작합니다.\",\n      \"hint\": \"사용 계정과 기관의 AI 활용 지침을 먼저 확인합니다.\",\n      \"screenTitle\": \"AI 대화창\",\n      \"duration\": 5000,\n      \"mock\": \"<div class=\\\"m-chat\\\"><div class=\\\"m-side\\\"><span class=\\\"m-new hl\\\" data-label=\\\"1\\\">+ 새 대화<\/span><p>지난 대화<\/p><p class=\\\"m-muted\\\">안내문 초안<\/p><p class=\\\"m-muted\\\">표 정리<\/p><\/div><div class=\\\"m-main\\\"><div class=\\\"m-empty\\\">무엇을 도와드릴까요?<\/div><div class=\\\"m-input\\\"><p class=\\\"m-muted\\\">메시지를 입력하세요<\/p><span class=\\\"m-send\\\">↑<\/span><\/div><\/div><\/div>\"\n    },\n    {\n      \"title\": \"요약 요청 입력하기\",\n      \"desc\": \"요청 문장 아래에 바꾼 자료를 붙여 넣고 보냅니다.\",\n      \"hint\": \"‘5줄로, 결정 사항 먼저’처럼 형식을 정해 주면 결과가 일정해집니다.\",\n      \"screenTitle\": \"AI 대화창\",\n      \"duration\": 6000,\n      \"mock\": \"<div class=\\\"m-chat\\\"><div class=\\\"m-side\\\"><span class=\\\"m-new\\\">+ 새 대화<\/span><p>지난 대화<\/p><p class=\\\"m-muted\\\">안내문 초안<\/p><p class=\\\"m-muted\\\">표 정리<\/p><\/div><div class=\\\"m-main\\\"><div class=\\\"m-empty\\\"><\/div><div class=\\\"m-input hl\\\" data-label=\\\"2 붙여 넣고 보내기\\\"><p>아래 회의 자료를 5줄로 요약해 주세요. 결정 사항을 먼저 적어 주세요.<br><span class=\\\"m-muted\\\">참석: 가명1 주무관, 가명2 실장 …<\/span><\/p><span class=\\\"m-send\\\">↑<\/span><\/div><\/div><\/div>\"\n    },\n    {\n      \"title\": \"결과 확인하고 고치기\",\n      \"desc\": \"요약에 빠진 결정 사항이나 틀린 숫자가 없는지 원문과 대조한 뒤 고쳐 씁니다.\",\n      \"hint\": \"AI 결과는 초안입니다. 숫자와 날짜는 반드시 원문으로 확인합니다.\",\n      \"screenTitle\": \"AI 대화창\",\n      \"duration\": 7000,\n      \"mock\": \"<div class=\\\"m-chat\\\"><div class=\\\"m-side\\\"><span class=\\\"m-new\\\">+ 새 대화<\/span><p>지난 대화<\/p><p class=\\\"m-muted\\\">회의 요약<\/p><\/div><div class=\\\"m-main\\\"><div class=\\\"m-bubble me\\\">아래 회의 자료를 5줄로 요약해 주세요…<\/div><div class=\\\"m-bubble\\\"><ol><li>공사는 방학 시작 다음 날 착공<\/li><li class=\\\"hl\\\" data-label=\\\"3 원문과 대조\\\">공사 기간 3주, 예산 1,200만 원<\/li><li>급식실은 공사 기간 중 휴무<\/li><\/ol><\/div><\/div><\/div>\"\n    }\n  ]\n}\n<\/script>\n\n<script>\n(function () {\n  'use strict';\n  var data = JSON.parse(document.getElementById('tutorial-data').textContent);\n  var steps = data.steps;\n  var n = steps.length;\n  var DEFAULT_MS = 5000;\n  var MAX_DT = 100; // 다른 탭에서 돌아와도 한 번에 많이 넘어가지 않게\n\n  var idx = 0, elapsed = 0, playing = true, ended = false, last = null;\n  var $ = function (id) { return document.getElementById(id); };\n  function pad(i) { return (i < 9 ? '0' : '') + (i + 1); }\n  function dur(i) { return steps[i].duration > 0 ? steps[i].duration : DEFAULT_MS; }\n\n  // 머리 부분\n  var sectionName = data.section === 'salarystudy' ? '급여 스터디' : 'AI 스터디';\n  var listHref = '../' + (data.section === 'salarystudy' ? 'salarystudy' : 'aistudy') + '.html';\n  $('backLink').href = listHref;\n  $('backLink').textContent = '← ' + sectionName + ' 목록';\n  $('tEyebrow').textContent = sectionName + (data.category ? ' · ' + data.category : '');\n  $('tTitle').textContent = data.title;\n  $('tSummary').textContent = data.summary || '';\n  document.querySelectorAll('.site-nav a[data-section]').forEach(function (a) {\n    if (a.getAttribute('data-section') === (data.section || 'aistudy')) a.setAttribute('aria-current', 'page');\n  });\n\n  // 비고 1~4: 데이터의 notes 칸에 적은 글을 그대로 보여 준다\n  var notes = (data.notes || []).filter(function (t) { return t && String(t).trim(); });\n  if (!notes.length) $('notesBox').hidden = true;\n  notes.forEach(function (t, i) {\n    var li = document.createElement('li');\n    li.innerHTML = '<span class=\"note-num\"><\/span><p class=\"note-text\"><\/p>';\n    li.firstChild.textContent = i + 1;\n    li.firstChild.setAttribute('aria-label', '비고 ' + (i + 1));\n    li.lastChild.textContent = String(t).trim();\n    $('noteList').appendChild(li);\n  });\n\n  // 진행바, 번호 칸\n  var bars = [], dots = [];\n  steps.forEach(function (s, i) {\n    var b = document.createElement('button');\n    b.type = 'button'; b.className = 'bar';\n    b.innerHTML = '<span><\/span><span class=\"sr\">' + (i + 1) + '단계로<\/span>';\n    b.addEventListener('click', function () { go(i, true); });\n    $('bars').appendChild(b); bars.push(b.firstChild);\n\n    var d = document.createElement('button');\n    d.type = 'button'; d.className = 'dot'; d.textContent = i + 1;\n    d.setAttribute('aria-label', (i + 1) + '단계: ' + s.title);\n    d.addEventListener('click', function () { go(i, true); });\n    $('dots').appendChild(d); dots.push(d);\n  });\n\n  function render() {\n    var s = steps[idx];\n    $('sNo').textContent = pad(idx);\n    $('sTotal').textContent = '/ ' + pad(n - 1);\n    $('sTitle').textContent = s.title;\n    $('sDesc').textContent = s.desc || '';\n    $('sHint').hidden = !s.hint;\n    $('sHint').lastChild.textContent = s.hint || '';\n    $('sScreenTitle').textContent = s.screenTitle || '';\n    var scr = $('sScreen');\n    $('stage').classList.toggle('no-screen', !s.image && !s.mock);\n    scr.classList.toggle('has-img', !!s.image);\n    if (s.image) {\n      // 캡처 이미지 + 강조 박스(위치는 이미지 크기에 대한 %)\n      scr.innerHTML = '';\n      var shot = document.createElement('div');\n      shot.className = 'shot';\n      var img = document.createElement('img');\n      img.src = s.image; img.alt = s.imageAlt || s.title;\n      shot.appendChild(img);\n      (s.marks || []).forEach(function (m) {\n        var box = document.createElement('div');\n        box.className = 'hl mark' + (m.y < 8 ? ' label-in' : '');\n        box.style.left = m.x + '%'; box.style.top = m.y + '%';\n        box.style.width = m.w + '%'; box.style.height = m.h + '%';\n        if (m.label) box.setAttribute('data-label', m.label);\n        shot.appendChild(box);\n      });\n      scr.appendChild(shot);\n    } else {\n      scr.innerHTML = s.mock || '';\n    }\n    scr.classList.remove('fade'); void scr.offsetWidth; scr.classList.add('fade');\n    dots.forEach(function (d, i) {\n      d.classList.toggle('done', i < idx);\n      if (i === idx) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');\n    });\n  }\n\n  function paint() {\n    bars.forEach(function (b, i) {\n      var w = i < idx ? 100 : i > idx ? 0 : Math.min(100, elapsed / dur(idx) * 100);\n      b.style.width = w + '%';\n    });\n    $('sTime').textContent = ended ? '' : Math.ceil((dur(idx) - elapsed) / 1000) + '초 남음';\n    var btn = $('btnPlay');\n    btn.classList.toggle('is-paused', !playing);\n    btn.setAttribute('aria-label', playing ? '일시정지' : '재생');\n  }\n\n  function go(i, byUser) {\n    idx = Math.max(0, Math.min(n - 1, i));\n    elapsed = 0;\n    ended = false;\n    render();\n    paint();\n  }\n\n  function frame(t) {\n    if (last === null) last = t;\n    var dt = Math.min(t - last, MAX_DT);\n    last = t;\n    if (playing && !ended) {\n      elapsed += dt;\n      if (elapsed >= dur(idx)) {\n        if (idx < n - 1) { go(idx + 1); }\n        else { elapsed = dur(idx); ended = true; playing = false; }\n      }\n    }\n    paint();\n    requestAnimationFrame(frame);\n  }\n\n  function togglePlay() {\n    if (ended) { playing = true; go(0); return; }\n    playing = !playing;\n    paint();\n  }\n\n  $('btnPlay').addEventListener('click', togglePlay);\n  document.addEventListener('keydown', function (e) {\n    var tag = e.target.tagName;\n    if (tag === 'INPUT' || tag === 'TEXTAREA') return;\n    if (e.key === 'ArrowLeft') { go(idx - 1, true); }\n    else if (e.key === 'ArrowRight') { go(idx + 1, true); }\n    else if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'A') { e.preventDefault(); togglePlay(); }\n  });\n\n  render();\n  paint();\n  requestAnimationFrame(frame);\n})();\n<\/script>\n<\/body>\n<\/html>\n"/*TEMPLATE_END*/;
+</script>
+<script>
+(function () {
+  'use strict';
+  var STORE_KEY = 'tutorialBuilder.v1';
+  var NOTE_COUNT = 4;
+  var MAX_IMG_W = 1600;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function uid() { return 's' + Math.random().toString(36).slice(2, 9); }
+  function newStep() { return { id: uid(), title: '', desc: '', hint: '', screenTitle: '', sec: 6, image: '', marks: [] }; }
+  function emptyState() {
+    return { section: 'aistudy', category: '', title: '', summary: '', fileDate: today(), slug: '',
+      steps: [newStep()], notes: ['', '', '', ''] };
+  }
+
+  var state;
+  try { state = JSON.parse(localStorage.getItem(STORE_KEY)) || emptyState(); } catch (e) { state = emptyState(); }
+  if (!state.steps || !state.steps.length) state.steps = [newStep()];
+  while (state.notes.length < NOTE_COUNT) state.notes.push('');
+
+  // ---------- 저장 ----------
+  var saveTimer;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        $('saveState').textContent = '이 PC에 임시 저장됨 ' + new Date().toTimeString().slice(0, 5);
+      } catch (e) {
+        $('saveState').textContent = '이미지가 커서 임시 저장이 안 됩니다. 끝나면 꼭 HTML로 내려받으세요.';
+      }
+      refreshChecks();
+    }, 300);
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  // ---------- 기본 정보 ----------
+  function fillBasic() {
+    document.querySelectorAll('input[name="section"]').forEach(function (r) { r.checked = r.value === state.section; });
+    $('fCategory').value = state.category;
+    $('fTitle').value = state.title;
+    $('fSummary').value = state.summary;
+    $('fDate').value = state.fileDate;
+    $('fSlug').value = state.slug;
+    updateFileName();
+  }
+  function fileName() {
+    return (state.fileDate || today()).replace(/-/g, '') + '_' + (state.slug || '이름') + '.html';
+  }
+  function slugOk() { return /^[a-z0-9][a-z0-9_]*$/.test(state.slug); }
+  function updateFileName() {
+    $('fileName').textContent = fileName();
+    $('fSlug').classList.toggle('bad', !!state.slug && !slugOk());
+  }
+  document.querySelector('main').addEventListener('input', function (e) {
+    var k = e.target.getAttribute('data-k');
+    if (!k) return;
+    state[k] = e.target.value;
+    if (k === 'slug' || k === 'fileDate') updateFileName();
+    save();
+  });
+  document.querySelectorAll('input[name="section"]').forEach(function (r) {
+    r.addEventListener('change', function () { state.section = r.value; save(); });
+  });
+
+  // ---------- 단계 ----------
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function renderSteps() {
+    var box = $('steps');
+    box.innerHTML = '';
+    state.steps.forEach(function (s, i) {
+      var el = document.createElement('div');
+      el.className = 'step';
+      el.innerHTML =
+        '<div class="step-head"><span class="step-no">' + pad2(i + 1) + '</span><h3>' + (i + 1) + '단계</h3>' +
+        '<div class="btns"><button type="button" class="btn small" data-act="up"' + (i === 0 ? ' disabled' : '') + '>↑ 위로</button>' +
+        '<button type="button" class="btn small" data-act="down"' + (i === state.steps.length - 1 ? ' disabled' : '') + '>↓ 아래로</button>' +
+        '<button type="button" class="btn small danger" data-act="del">삭제</button></div></div>' +
+        '<div class="step-body"><div class="step-fields">' +
+          field('제목', 'title', s.title, '예: AI 대화창 열기') +
+          field('설명', 'desc', s.desc, '이 단계에서 할 일을 적습니다.', true) +
+          field('도움말 (선택)', 'hint', s.hint, '주의할 점이나 요령') +
+          '<div class="dur-row">' + field('화면 이름 (선택)', 'screenTitle', s.screenTitle, '예: AI 대화창') +
+          '<div class="field"><label>표시 시간(초)</label><input type="number" min="2" max="60" step="1" data-sk="sec" value="' + esc(s.sec) + '"></div></div>' +
+        '</div><div class="field"><span class="label">화면 이미지 (선택)</span><div class="shot-area"></div></div></div>';
+      el.querySelectorAll('[data-sk]').forEach(function (inp) {
+        inp.addEventListener('input', function () {
+          var k = inp.getAttribute('data-sk');
+          s[k] = k === 'sec' ? Math.max(2, Math.min(60, parseInt(inp.value, 10) || 6)) : inp.value;
+          save();
+        });
+      });
+      el.querySelector('[data-act="up"]').addEventListener('click', function () { move(i, -1); });
+      el.querySelector('[data-act="down"]').addEventListener('click', function () { move(i, 1); });
+      el.querySelector('[data-act="del"]').addEventListener('click', function () {
+        if (state.steps.length === 1) { toast('단계는 하나 이상 있어야 합니다.'); return; }
+        if (!confirm((i + 1) + '단계를 삭제할까요?')) return;
+        state.steps.splice(i, 1); renderSteps(); save();
+      });
+      renderShot(el.querySelector('.shot-area'), s);
+      box.appendChild(el);
+    });
+  }
+  function field(label, key, val, ph, multi) {
+    var ctl = multi
+      ? '<textarea data-sk="' + key + '" placeholder="' + esc(ph) + '">' + esc(val) + '</textarea>'
+      : '<input type="text" data-sk="' + key + '" value="' + esc(val) + '" placeholder="' + esc(ph) + '">';
+    return '<div class="field"><label>' + label + '</label>' + ctl + '</div>';
+  }
+  function move(i, d) {
+    var j = i + d;
+    var t = state.steps[i]; state.steps[i] = state.steps[j]; state.steps[j] = t;
+    renderSteps(); save();
+  }
+  $('btnAddStep').addEventListener('click', function () {
+    state.steps.push(newStep()); renderSteps(); save();
+    var all = document.querySelectorAll('.step'); all[all.length - 1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // ---------- 이미지 + 강조 박스 ----------
+  function renderShot(area, s) {
+    area.innerHTML = '';
+    var file = document.createElement('input');
+    file.type = 'file'; file.accept = 'image/png,image/jpeg,image/webp'; file.hidden = true;
+    file.addEventListener('change', function () {
+      if (file.files[0]) loadImage(file.files[0], function (url) { s.image = url; s.marks = []; renderShot(area, s); save(); });
+    });
+    area.appendChild(file);
+
+    if (!s.image) {
+      var empty = document.createElement('div');
+      empty.className = 'shot-empty';
+      empty.innerHTML = '<span>이미지가 없으면 설명만 넓게 나옵니다.</span>';
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn small'; b.textContent = '이미지 넣기';
+      b.addEventListener('click', function () { file.click(); });
+      empty.appendChild(b);
+      area.appendChild(empty);
+      return;
+    }
+
+    var shot = document.createElement('div');
+    shot.className = 'shot';
+    var img = document.createElement('img');
+    img.src = s.image; img.alt = '';
+    shot.appendChild(img);
+    area.appendChild(shot);
+
+    function drawMarks() {
+      shot.querySelectorAll('.mark').forEach(function (m) { m.remove(); });
+      s.marks.forEach(function (m) {
+        var d = document.createElement('div');
+        d.className = 'mark';
+        place(d, m);
+        if (m.label) { var sp = document.createElement('span'); sp.textContent = m.label; d.appendChild(sp); }
+        shot.appendChild(d);
+      });
+    }
+    function place(d, m) { d.style.left = m.x + '%'; d.style.top = m.y + '%'; d.style.width = m.w + '%'; d.style.height = m.h + '%'; }
+    drawMarks();
+
+    // 드래그로 강조 박스 그리기
+    var start = null, draft = null;
+    function pt(e) {
+      var r = shot.getBoundingClientRect();
+      return { x: Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)), y: Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100)) };
+    }
+    shot.addEventListener('pointerdown', function (e) {
+      start = pt(e); shot.setPointerCapture(e.pointerId);
+      draft = document.createElement('div'); draft.className = 'mark draft'; shot.appendChild(draft);
+    });
+    shot.addEventListener('pointermove', function (e) {
+      if (!start) return;
+      var p = pt(e);
+      place(draft, rect(start, p));
+    });
+    shot.addEventListener('pointerup', function (e) {
+      if (!start) return;
+      var m = rect(start, pt(e));
+      start = null; draft.remove(); draft = null;
+      if (m.w < 2 || m.h < 2) return;
+      m.label = String(s.marks.length + 1);
+      s.marks.push(m);
+      drawMarks(); drawList(); save();
+    });
+    function rect(a, b) {
+      var r = function (v) { return Math.round(v * 10) / 10; };
+      return { x: r(Math.min(a.x, b.x)), y: r(Math.min(a.y, b.y)), w: r(Math.abs(a.x - b.x)), h: r(Math.abs(a.y - b.y)) };
+    }
+
+    var tools = document.createElement('div');
+    tools.className = 'shot-tools';
+    tools.innerHTML = '<span>이미지 위를 드래그해 강조 박스를 그립니다.</span>';
+    var change = document.createElement('button');
+    change.type = 'button'; change.className = 'btn small'; change.textContent = '이미지 바꾸기';
+    change.addEventListener('click', function () { file.click(); });
+    var remove = document.createElement('button');
+    remove.type = 'button'; remove.className = 'btn small danger'; remove.textContent = '이미지 빼기';
+    remove.addEventListener('click', function () {
+      if (!confirm('이 단계의 이미지와 강조 박스를 뺄까요?')) return;
+      s.image = ''; s.marks = []; renderShot(area, s); save();
+    });
+    tools.appendChild(change); tools.appendChild(remove);
+    area.appendChild(tools);
+
+    var list = document.createElement('ul');
+    list.className = 'marks';
+    area.appendChild(list);
+    function drawList() {
+      list.innerHTML = '';
+      s.marks.forEach(function (m, k) {
+        var li = document.createElement('li');
+        li.innerHTML = '<span class="num">' + (k + 1) + '</span>';
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.value = m.label; inp.placeholder = '번호표 글자 (예: ' + (k + 1) + ' 여기를 누릅니다)';
+        inp.setAttribute('aria-label', '강조 박스 ' + (k + 1) + ' 번호표');
+        inp.addEventListener('input', function () { m.label = inp.value; drawMarks(); save(); });
+        var del = document.createElement('button');
+        del.type = 'button'; del.className = 'btn small danger'; del.textContent = '지우기';
+        del.addEventListener('click', function () { s.marks.splice(k, 1); drawMarks(); drawList(); save(); });
+        li.appendChild(inp); li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+    drawList();
+  }
+
+  // 이미지는 가로 1600px 이하로 줄여 HTML 안에 넣는다
+  function loadImage(f, done) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, MAX_IMG_W / img.naturalWidth);
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * scale);
+        c.height = Math.round(img.naturalHeight * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        var png = c.toDataURL('image/png');
+        var jpg = c.toDataURL('image/jpeg', 0.88);
+        done(png.length <= jpg.length * 1.6 ? png : jpg);
+      };
+      img.onerror = function () { toast('이미지를 읽지 못했습니다.'); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  }
+
+  // ---------- 비고 ----------
+  function renderNotes() {
+    var box = $('notes');
+    box.innerHTML = '';
+    state.notes.forEach(function (t, i) {
+      var el = document.createElement('div');
+      el.className = 'note';
+      el.innerHTML = '<span class="num">' + (i + 1) + '</span>';
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.placeholder = '비고 ' + (i + 1);
+      ta.setAttribute('aria-label', '비고 ' + (i + 1));
+      ta.addEventListener('input', function () { state.notes[i] = ta.value; save(); });
+      el.appendChild(ta);
+      box.appendChild(el);
+    });
+  }
+
+  // ---------- HTML 만들기 ----------
+  function tutorialData() {
+    return {
+      section: state.section,
+      category: state.category.trim(),
+      title: state.title.trim(),
+      summary: state.summary.trim(),
+      notes: state.notes.map(function (t) { return t.trim(); }).filter(Boolean),
+      steps: state.steps.map(function (s) {
+        var o = { title: s.title.trim(), desc: s.desc.trim(), hint: s.hint.trim(), screenTitle: s.screenTitle.trim(), duration: (s.sec || 6) * 1000 };
+        if (s.image) { o.image = s.image; o.marks = s.marks; }
+        return o;
+      })
+    };
+  }
+  function buildHtml() {
+    var json = JSON.stringify(tutorialData(), null, 2).replace(/</g, '\\u003c');
+    var html = TEMPLATE.replace(/(<script type="application\/json" id="tutorial-data">)[\s\S]*?(<\/script>)/,
+      function (_, a, b) { return a + '\n' + json + '\n' + b; });
+    return html.replace(/<title>[\s\S]*?<\/title>/, function () { return '<title>' + esc(state.title.trim()) + '</title>'; });
+  }
+
+  // ---------- 점검 ----------
+  var PII = [
+    { name: '주민·외국인등록번호', re: /\d{6}\s?-\s?[1-8]\d{6}/g },
+    { name: '주민·외국인등록번호(붙여 쓴 것)', re: /(?<!\d)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[1-8]\d{6}(?!\d)/g },
+    { name: '휴대전화', re: /(?<!\d)01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/g },
+    { name: '일반전화', re: /(?<!\d)0(2|[3-6][1-5])[-)\s]\d{3,4}[-\s]\d{4}(?!\d)/g },
+    { name: '계좌번호 모양', re: /(?<!\d)\d{2,6}-\d{2,6}-\d{2,7}(-\d{1,3})?(?!\d)/g },
+    { name: '이메일', re: /[\w.+-]+@[\w-]+(\.[\w-]+)+/g }
+  ];
+  function masked(v) { var d = v.replace(/\D/g, ''); return /^01\d0+$/.test(d) || /(\d)\1{6,}/.test(d); }
+  function textsToScan() {
+    var out = [['기본 정보 · 제목', state.title], ['기본 정보 · 카테고리', state.category], ['기본 정보 · 한 줄 요약', state.summary]];
+    state.steps.forEach(function (s, i) {
+      var p = (i + 1) + '단계 · ';
+      out.push([p + '제목', s.title], [p + '설명', s.desc], [p + '도움말', s.hint], [p + '화면 이름', s.screenTitle]);
+      s.marks.forEach(function (m, k) { out.push([p + '번호표 ' + (k + 1), m.label]); });
+    });
+    state.notes.forEach(function (t, i) { out.push(['비고 ' + (i + 1), t]); });
+    return out;
+  }
+  function scanPii() {
+    var found = [];
+    textsToScan().forEach(function (pair) {
+      var where = pair[0], text = pair[1] || '';
+      var seen = {};
+      PII.forEach(function (p) {
+        p.re.lastIndex = 0;
+        var m;
+        while ((m = p.re.exec(text))) {
+          if (seen[m[0]] || masked(m[0])) continue;
+          seen[m[0]] = 1;
+          found.push({ where: where, kind: p.name, value: m[0] });
+        }
+      });
+    });
+    return found;
+  }
+
+  var lastBlock = true;
+  function refreshChecks() {
+    var items = [], errors = 0;
+    function add(cls, html) { items.push('<li class="' + cls + '">' + html + '</li>'); if (cls === 'err') errors++; }
+    if (!state.title.trim()) add('err', '제목을 입력하세요.');
+    if (!state.slug) add('err', '파일 이름을 입력하세요.');
+    else if (!slugOk()) add('err', '파일 이름은 영문 소문자, 숫자, _ 만 쓸 수 있고 영문이나 숫자로 시작해야 합니다.');
+    if (!state.category.trim()) add('warn', '카테고리가 비어 있습니다. 목록 페이지의 필터에 나오지 않습니다.');
+    if (!state.summary.trim()) add('warn', '한 줄 요약이 비어 있습니다.');
+    state.steps.forEach(function (s, i) {
+      if (!s.title.trim()) add('err', (i + 1) + '단계 제목을 입력하세요.');
+      if (s.image && s.marks.some(function (m) { return !m.label.trim(); })) add('warn', (i + 1) + '단계에 번호표 글자가 빈 강조 박스가 있습니다.');
+    });
+    var pii = scanPii();
+    pii.forEach(function (f) { add('err', '개인정보 모양 발견 · ' + esc(f.where) + ' · ' + esc(f.kind) + ': <code>' + esc(f.value) + '</code>'); });
+    var hasImg = state.steps.some(function (s) { return s.image; });
+    $('confirmImgRow').hidden = !hasImg;
+    $('confirmPiiRow').hidden = !pii.length;
+    if (!pii.length) $('confirmPii').checked = false;
+    var piiOnly = errors === pii.length && pii.length > 0;
+    if (!errors) add('ok', '빠진 내용과 개인정보 모양이 없습니다.');
+    $('checks').innerHTML = items.join('');
+
+    var blocked = (errors > 0 && !(piiOnly && $('confirmPii').checked)) || (hasImg && !$('confirmImg').checked);
+    $('btnDownload').disabled = blocked;
+    lastBlock = blocked;
+    var size = new Blob([buildHtml()]).size;
+    $('sizeInfo').textContent = '파일 이름 ' + fileName() + ' · 예상 크기 ' + (size / 1048576).toFixed(2) + 'MB' + (size > 8 * 1048576 ? ' (커서 올리기 어려울 수 있습니다. 이미지 수를 줄이세요)' : '');
+  }
+  $('confirmImg').addEventListener('change', refreshChecks);
+  $('confirmPii').addEventListener('change', refreshChecks);
+
+  // ---------- 단추 ----------
+  $('btnDownload').addEventListener('click', function () {
+    refreshChecks();
+    if (lastBlock) { toast('점검 항목을 먼저 해결하세요.'); return; }
+    var blob = new Blob([buildHtml()], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast(fileName() + ' 파일을 내려받았습니다.');
+  });
+
+  $('btnPreview').addEventListener('click', function () {
+    $('previewFrame').srcdoc = buildHtml();
+    $('preview').hidden = false;
+  });
+  $('btnClosePreview').addEventListener('click', function () { $('preview').hidden = true; $('previewFrame').srcdoc = ''; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('preview').hidden) $('btnClosePreview').click(); });
+
+  $('btnNew').addEventListener('click', function () {
+    if (!confirm('지금 입력한 내용을 모두 지우고 새로 만들까요? 필요하면 먼저 HTML로 내려받으세요.')) return;
+    state = emptyState(); $('confirmImg').checked = false; $('confirmPii').checked = false;
+    renderAll(); save();
+  });
+
+  // 생성기로 만든 튜토리얼 HTML을 다시 불러와 고친다
+  $('btnOpen').addEventListener('click', function () { $('fileOpen').click(); });
+  $('fileOpen').addEventListener('change', function () {
+    var f = $('fileOpen').files[0];
+    $('fileOpen').value = '';
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var m = String(reader.result).match(/<script type="application\/json" id="tutorial-data">([\s\S]*?)<\/script>/);
+      if (!m) { toast('생성기로 만든 튜토리얼 파일이 아닙니다.'); return; }
+      var d;
+      try { d = JSON.parse(m[1]); } catch (e) { toast('파일 내용을 읽지 못했습니다.'); return; }
+      if (!confirm('지금 입력한 내용을 불러온 파일의 내용으로 바꿀까요?')) return;
+      var nm = f.name.replace(/\.html?$/i, '').match(/^(\d{4})(\d{2})(\d{2})_(.+)$/);
+      state = {
+        section: d.section === 'salarystudy' ? 'salarystudy' : 'aistudy',
+        category: d.category || '', title: d.title || '', summary: d.summary || '',
+        fileDate: nm ? nm[1] + '-' + nm[2] + '-' + nm[3] : today(),
+        slug: nm ? nm[4] : f.name.replace(/\.html?$/i, '').toLowerCase().replace(/[^a-z0-9_]/g, '_'),
+        steps: (d.steps || []).map(function (s) {
+          return { id: uid(), title: s.title || '', desc: s.desc || '', hint: s.hint || '', screenTitle: s.screenTitle || '',
+            sec: Math.round((s.duration || 6000) / 1000), image: s.image || '', marks: s.marks || [] };
+        }),
+        notes: (d.notes || []).slice(0, NOTE_COUNT)
+      };
+      if (!state.steps.length) state.steps = [newStep()];
+      while (state.notes.length < NOTE_COUNT) state.notes.push('');
+      renderAll(); save();
+      toast(f.name + ' 파일을 불러왔습니다.');
+    };
+    reader.readAsText(f, 'UTF-8');
+  });
+
+  function renderAll() { fillBasic(); renderSteps(); renderNotes(); refreshChecks(); }
+  if (!TEMPLATE) { alert('템플릿이 들어 있지 않습니다. build_builder.py로 생성기를 다시 만드세요.'); }
+  renderAll();
+})();
+</script>
+</body>
+</html>
