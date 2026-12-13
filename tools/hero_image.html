@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>클릭.서울 히어로 그림 만들기</title>
+<style>
+:root {
+  --lemon: #FFFA85;
+  --paper: #FFFEF9;
+  --ink: #191A12;
+  --sub: #52523C;
+  --outer: #E9E9DB;
+  --line: #C9C9B5;
+  --line-strong: #9D9D6E;
+  --lime: #D7F56B;
+  --serif: "KoPub Batang", "KoPubBatang", "KoPubWorld Batang", "Noto Serif KR", "Noto Serif CJK KR", "바탕", "Batang", serif;
+  --sans: "SF Pro KR", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "맑은 고딕", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--outer); color: var(--ink); font: 15px/1.65 var(--sans); word-break: keep-all; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.page { max-width: 1160px; margin: 0 auto; padding: 16px; }
+
+.top { border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.hero { background: var(--lemon); padding: 28px 40px 24px; }
+.hero-eyebrow { font-weight: 700; font-size: 14px; margin: 0 0 6px; }
+.hero h1 { font-family: var(--serif); font-weight: 800; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.16; margin: 0 0 8px; }
+.hero-desc { color: var(--sub); margin: 0; max-width: 52em; }
+.bar { background: var(--line); border-top: 1px solid var(--line-strong); padding: 12px 40px; font-size: 14px; }
+
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 28px 32px 32px; margin-top: 16px; }
+.box-title { font-family: var(--serif); font-weight: 800; font-size: clamp(22px, 2.4vw, 28px); line-height: 1.2; margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+.box-title .n { font-family: var(--sans); font-size: 15px; font-weight: 800; background: var(--lime); border-radius: 3px; padding: 1px 8px; }
+.box-desc { color: var(--sub); font-size: 14px; margin: 0 0 18px; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+.full { grid-column: 1 / -1; }
+.field label, .field .label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+.field small { display: block; color: var(--sub); font-size: 12px; margin-top: 3px; }
+.field input[type="text"], .field textarea, .field select { width: 100%; background: #fff; border: 1px solid var(--line-strong); border-radius: 6px; padding: 6px 10px; font-size: 14px; }
+.field textarea { resize: vertical; min-height: 70px; }
+.field textarea.prompt { min-height: 230px; font-size: 13px; line-height: 1.7; }
+.field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--ink); outline-offset: 0; }
+.radios { display: flex; gap: 8px 16px; flex-wrap: wrap; padding-top: 3px; }
+.radios label { font-weight: 400; display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+.radios input { accent-color: var(--ink); }
+
+.btn { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--paper); font-weight: 700; font-size: 14px; cursor: pointer; }
+.btn:hover { background: #F6F6EA; }
+.btn.main { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn.main:hover { background: #33342a; }
+.btn.big { padding: 10px 22px; font-size: 16px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.actions small { color: var(--sub); font-size: 13px; }
+
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 120px; color: var(--sub); font-size: 14px; text-align: center; border: 1px dashed var(--line-strong); border-radius: 6px; background: #fff; }
+.drop.over { border-color: var(--ink); background: #F6F6EA; }
+
+/* 실제 사이트 머리 모양 미리보기 (사이트 CSS와 같은 값) */
+.mock-wrap { border: 1px solid var(--line); border-radius: 8px; background: var(--outer); padding: 16px; margin-top: 16px; overflow: hidden; }
+.mock { width: 1088px; transform-origin: 0 0; }
+.mock .m-top { border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.mock .m-hero { background: var(--lemon) center right / cover no-repeat; padding: 56px 48px; min-height: 360px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.mock .m-eyebrow { font-weight: 700; font-size: 14px; margin: 0 0 16px; }
+.mock .m-h1 { font-family: var(--serif); font-weight: 800; font-size: 72px; line-height: 1.14; letter-spacing: -0.02em; margin: 0 0 20px; }
+.mock .m-desc { color: var(--sub); font-size: 17px; margin: 0; max-width: 30em; line-height: 1.7; }
+.mock .m-header { background: var(--line); border-top: 1px solid var(--line-strong); padding: 0 32px 0 48px; display: flex; align-items: center; gap: 24px; }
+.mock .m-brand { font-family: var(--serif); font-weight: 800; font-size: 22px; margin-right: auto; padding: 14px 0; }
+.mock .m-nav { display: flex; gap: 28px; }
+.mock .m-nav span { font-weight: 700; font-size: 17px; padding: 20px 2px 15px; border-bottom: 5px solid transparent; }
+.mock .m-nav span.on { border-bottom-color: var(--lime); }
+.check { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
+.check li { padding: 7px 12px; border-radius: 6px; background: #F6F6EA; }
+
+.steps-guide { margin: 0; padding-left: 20px; }
+.steps-guide li { margin: 4px 0; }
+code { font-family: Consolas, "D2Coding", monospace; font-size: 13px; background: #F6F6EA; padding: 1px 6px; border-radius: 4px; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--paper); font-size: 14px; padding: 8px 16px; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 60; }
+.toast.show { opacity: 1; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .hero, .bar { padding-left: 20px; padding-right: 20px; }
+  .box { padding: 22px 18px; }
+  .grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <section class="hero">
+      <p class="hero-eyebrow">클릭.서울 · 도구</p>
+      <h1>히어로 그림 만들기</h1>
+      <p class="hero-desc">사이트 맨 위 노란 영역(히어로)에 깔 그림을 ChatGPT로 만듭니다. 디자인 규칙을 담은 요청문을 만들어 ChatGPT에 바로 넘기고, 받은 그림을 실제 머리 모양에 맞춰 본 뒤 사이트에 올릴 파일로 저장합니다.</p>
+    </section>
+    <div class="bar">순서: ① 그림 정하기 → ② ChatGPT에서 만들기 → ③ 받은 그림 맞춰 보기 → ④ 저장해서 깃허브에 올리기</div>
+  </div>
+
+  <section class="box">
+    <h2 class="box-title"><span class="n">1</span>그림 정하기</h2>
+    <p class="box-desc">어느 페이지에 쓸지 고르고 그릴 내용을 적으면 아래 요청문이 자동으로 만들어집니다. 개인정보나 실제 학교 이름은 적지 마세요.</p>
+    <div class="grid">
+      <div class="field full">
+        <span class="label">쓸 페이지</span>
+        <div class="radios" id="pages"></div>
+      </div>
+      <div class="field full">
+        <label for="subject">그릴 내용</label>
+        <textarea id="subject"></textarea>
+        <small>페이지를 바꾸면 기본 내용이 들어갑니다. 원하는 대로 고치세요.</small>
+      </div>
+      <div class="field">
+        <label for="style">그림 느낌</label>
+        <select id="style">
+          <option value="flat">단순한 평면 일러스트</option>
+          <option value="paper">종이를 오려 붙인 느낌</option>
+          <option value="line">먹색 가는 선 그림</option>
+          <option value="object">사물을 위에서 본 정물 사진 느낌</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="place">그림 위치</label>
+        <select id="place">
+          <option value="right">오른쪽 (왼쪽은 글자 자리로 비움)</option>
+          <option value="wide">화면 전체에 옅게</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="prompt">ChatGPT에 보낼 요청문</label>
+        <textarea id="prompt" class="prompt" spellcheck="false"></textarea>
+        <small>위 항목을 바꾸면 다시 만들어집니다. 여기서 직접 고친 내용은 그대로 보냅니다.</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2 class="box-title"><span class="n">2</span>ChatGPT에서 만들기</h2>
+    <p class="box-desc">단추를 누르면 새 탭에서 ChatGPT가 열리고 요청문이 들어갑니다. ChatGPT에 로그인되어 있어야 하고, 그림 만들기는 ChatGPT 요금제에 따라 횟수 제한이 있을 수 있습니다.</p>
+    <div class="actions">
+      <button type="button" class="btn main big" id="btnOpen">ChatGPT에서 열기</button>
+      <button type="button" class="btn" id="btnCopy">요청문 복사</button>
+      <small>요청문이 자동으로 들어가지 않으면 [요청문 복사]를 누른 뒤 ChatGPT 입력창에 붙여 넣으세요.</small>
+    </div>
+    <ol class="steps-guide" style="margin-top:14px">
+      <li>ChatGPT가 그림을 만들면 마음에 들 때까지 "왼쪽을 더 비워 줘", "색을 더 옅게" 처럼 고쳐 달라고 합니다.</li>
+      <li>그림을 눌러 내려받기(다운로드)로 PC에 저장합니다.</li>
+    </ol>
+  </section>
+
+  <section class="box">
+    <h2 class="box-title"><span class="n">3</span>받은 그림 맞춰 보기</h2>
+    <p class="box-desc">내려받은 그림을 넣으면 실제 사이트 머리(히어로 + 헤더)에 깔린 모습을 보여 줍니다. 글자가 잘 읽히는지 확인하세요.</p>
+    <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+    <div class="drop" id="drop"><span>그림 파일을 여기로 끌어 놓거나</span><button type="button" class="btn" id="btnPick">그림 고르기</button></div>
+    <div class="mock-wrap" id="mockWrap">
+      <div class="mock" id="mock">
+        <div class="m-top">
+          <div class="m-hero" id="mHero">
+            <div>
+              <p class="m-eyebrow" id="mEyebrow"></p>
+              <p class="m-h1" id="mH1"></p>
+              <p class="m-desc" id="mDesc"></p>
+            </div>
+          </div>
+          <div class="m-header">
+            <span class="m-brand">클릭.서울</span>
+            <div class="m-nav" id="mNav"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="check">
+      <li>제목과 설명 글자 뒤가 복잡하지 않은가</li>
+      <li>그림 속에 글자, 로고, 사람 얼굴이 들어가지 않았는가</li>
+      <li>노란 배경과 그림의 경계가 자연스러운가</li>
+    </ul>
+  </section>
+
+  <section class="box">
+    <h2 class="box-title"><span class="n">4</span>저장해서 깃허브에 올리기</h2>
+    <p class="box-desc">사이트에 맞는 크기(가로 2400px 이하 JPG)로 줄여 정해진 이름으로 저장합니다. 이름이 맞아야 사이트가 그림을 찾습니다.</p>
+    <div class="actions">
+      <button type="button" class="btn main" id="btnSave" disabled>사이트용 그림 저장</button>
+      <small id="saveInfo">먼저 3번에 그림을 넣으세요.</small>
+    </div>
+    <ol class="steps-guide" style="margin-top:14px">
+      <li>깃허브 <code>automaker</code> 저장소에서 <code>images</code> 폴더로 들어갑니다.</li>
+      <li><b>Add file → Upload files</b>를 누르고 저장한 파일을 끌어 놓습니다.</li>
+      <li>아래 <b>Commit changes</b>를 누르면 몇 분 뒤 사이트에 그림이 나옵니다.</li>
+      <li>같은 이름으로 다시 올리면 그림이 바뀝니다. 그림을 빼려면 그 파일을 지웁니다.</li>
+    </ol>
+    <p class="box-desc" style="margin:12px 0 0">그림은 화면이 넓을 때만 나오고, 휴대전화처럼 좁은 화면에서는 노란 단색으로 나옵니다. 그림이 있으면 히어로 오른쪽 예시 상자는 숨겨집니다.</p>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var NAV = ['홈', '자동화 프로그램', 'AI 스터디', '급여 스터디'];
+  // 사이트 각 페이지 히어로 글자 (페이지 글을 바꾸면 여기도 맞춘다)
+  var PAGES = [
+    { key: 'home', name: '홈', nav: 0, eyebrow: '행정실 업무 안내', h1: '보고 따라 하면<br>바로 되는 업무',
+      desc: '업무 자동화 프로그램과 AI·급여 업무 안내를 한곳에 모았습니다. 안내는 단계별로 자동 재생되어 화면을 보며 그대로 따라 할 수 있습니다.',
+      subject: '학교 행정실 책상 위에 노트북, 서류철, 계산기, 도장, 머그잔이 가지런히 놓인 장면. 노트북 화면에는 단계별 안내가 재생되는 느낌의 단순한 도형.' },
+    { key: 'program', name: '자동화 프로그램', nav: 1, eyebrow: '자동화 프로그램', h1: '업무 자동화<br>프로그램',
+      desc: '반복되는 행정 업무를 PC에서 바로 처리합니다. 모든 프로그램은 인터넷 연결 없이 동작하고, 자료를 외부로 보내지 않습니다.',
+      subject: '서류 종이들이 컨베이어 벨트를 지나 깔끔한 표 서식으로 정리되어 나오는 장면. 톱니바퀴와 폴더 아이콘이 함께 있는 단순한 구성.' },
+    { key: 'aistudy', name: 'AI 스터디', nav: 2, eyebrow: '자동 재생 안내', h1: 'AI 스터디',
+      desc: '업무에 AI를 활용하는 방법을 자동 재생 안내로 익힙니다. 원하는 안내를 골라 처음부터 끝까지 따라 해 보세요.',
+      subject: '모니터 속 대화 말풍선과 문서가 이어지는 장면. 연필, 메모지, 작은 반짝임 기호가 곁들여진 단순한 구성.' },
+    { key: 'salarystudy', name: '급여 스터디', nav: 3, eyebrow: '자동 재생 안내', h1: '급여 스터디',
+      desc: '급여와 수당 업무 절차를 자동 재생 안내로 익힙니다. 지침에 따른 계산과 확인 절차를 단계별로 보여 줍니다.',
+      subject: '급여 명세표 모양의 종이, 계산기, 달력, 동전 몇 개가 놓인 장면. 숫자나 글자는 넣지 않고 줄 모양으로만 표현.' }
+  ];
+  var STYLE = {
+    flat: '단순한 평면 일러스트(플랫 디자인), 굵기가 일정한 먹색 외곽선, 그림자와 그러데이션 없음',
+    paper: '색종이를 오려 붙인 듯한 콜라주 느낌, 종이 질감은 은은하게, 그림자는 아주 옅게',
+    line: '먹색(#191A12) 가는 선으로만 그린 드로잉, 면 색은 거의 쓰지 않음',
+    object: '위에서 내려다본 정물 사진 느낌, 부드러운 자연광, 소품 색은 아래 색상 안에서'
+  };
+  var PLACE = {
+    right: '그림은 화면 오른쪽 45% 안에만 그린다. 왼쪽 55%는 글자가 들어갈 자리이므로 레몬 옐로우(#FFFA85) 단색으로 완전히 비워 둔다.',
+    wide: '그림은 화면 전체에 옅고 작게 흩어 배치한다. 왼쪽 위 큰 제목 자리는 비워 두고, 그림 대비를 낮춰 글자가 잘 읽히게 한다.'
+  };
+  var cur = 0, edited = false, imgData = null, imgEl = null;
+
+  $('pages').innerHTML = PAGES.map(function (p, i) {
+    return '<label><input type="radio" name="page" value="' + i + '"' + (i === 0 ? ' checked' : '') + '> ' + p.name + '</label>';
+  }).join('');
+
+  function buildPrompt() {
+    var p = PAGES[cur];
+    return [
+      '웹사이트 맨 위 큰 배너(히어로) 배경으로 쓸 그림을 만들어 줘.',
+      '',
+      '[크기] 가로로 긴 3:2 비율 (1536×1024)',
+      '[쓰는 곳] 학교 행정실 업무 안내 사이트 \'' + p.name + '\' 페이지',
+      '[그릴 내용] ' + $('subject').value.trim(),
+      '[느낌] ' + STYLE[$('style').value],
+      '[배치] ' + PLACE[$('place').value],
+      '[배경색] 전체 바탕은 레몬 옐로우 #FFFA85 단색',
+      '[쓸 수 있는 색] 레몬 옐로우 #FFFA85, 종이 흰색 #FFFEF9, 먹색 #191A12, 올리브 회색 #9D9D6E, 연한 회색 #C9C9B5. 포인트로 연두 #D7F56B를 아주 조금만. 파랑, 빨강, 보라는 쓰지 않는다.',
+      '[넣지 말 것] 글자, 숫자, 로고, 워터마크, 실제 사람 얼굴, 실제 기관 상징',
+      '[분위기] 깔끔하고 차분하며 공공기관 안내 사이트에 어울리게'
+    ].join('\n');
+  }
+  function refreshPrompt() { if (!edited) $('prompt').value = buildPrompt(); }
+  function setPage(i) {
+    cur = i;
+    var p = PAGES[i];
+    $('subject').value = p.subject;
+    edited = false; refreshPrompt();
+    $('mEyebrow').textContent = p.eyebrow;
+    $('mH1').innerHTML = p.h1;
+    $('mDesc').textContent = p.desc;
+    $('mNav').innerHTML = NAV.map(function (n, k) { return '<span' + (k === p.nav ? ' class="on"' : '') + '>' + n + '</span>'; }).join('');
+    updateSave();
+  }
+  document.querySelectorAll('input[name="page"]').forEach(function (r) {
+    r.addEventListener('change', function () { setPage(+r.value); });
+  });
+  ['subject', 'style', 'place'].forEach(function (id) {
+    $(id).addEventListener(id === 'subject' ? 'input' : 'change', function () { edited = false; refreshPrompt(); });
+  });
+  $('prompt').addEventListener('input', function () { edited = true; });
+
+  var toastTimer;
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+
+  // ChatGPT 연결: 요청문을 주소에 담아 새 탭으로 연다 (API 키 필요 없음)
+  $('btnOpen').addEventListener('click', function () {
+    var q = $('prompt').value.trim();
+    if (!q) { toast('요청문이 비어 있습니다.'); return; }
+    copy(q, true);
+    window.open('https://chatgpt.com/?q=' + encodeURIComponent(q), '_blank', 'noopener');
+  });
+  $('btnCopy').addEventListener('click', function () { copy($('prompt').value, false); });
+  function copy(text, quiet) {
+    function done() { if (!quiet) toast('요청문을 복사했습니다.'); }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, fallback); }
+    else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { if (!quiet) toast('복사하지 못했습니다. 요청문을 직접 선택해 복사하세요.'); }
+      ta.remove();
+    }
+  }
+
+  // 그림 넣기
+  $('btnPick').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function () { if ($('file').files[0]) load($('file').files[0]); $('file').value = ''; });
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (ev) { var f = ev.dataTransfer.files[0]; if (f) load(f); });
+  function load(f) {
+    if (!/^image\//.test(f.type)) { toast('그림 파일(PNG, JPG, WEBP)만 넣을 수 있습니다.'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        imgEl = img; imgData = reader.result;
+        $('mHero').style.backgroundImage = 'url("' + imgData + '")';
+        updateSave();
+        toast('그림을 넣었습니다. 아래 머리 모양을 확인하세요.');
+      };
+      img.onerror = function () { toast('그림을 읽지 못했습니다.'); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  }
+  function fileName() { return 'hero_' + PAGES[cur].key + '.jpg'; }
+  function updateSave() {
+    $('btnSave').disabled = !imgEl;
+    $('saveInfo').innerHTML = imgEl
+      ? '저장할 이름: <code>' + fileName() + '</code> · 원본 ' + imgEl.naturalWidth + '×' + imgEl.naturalHeight + 'px'
+      : '먼저 3번에 그림을 넣으세요.';
+  }
+  $('btnSave').addEventListener('click', function () {
+    var scale = Math.min(1, 2400 / imgEl.naturalWidth);
+    var c = document.createElement('canvas');
+    c.width = Math.round(imgEl.naturalWidth * scale); c.height = Math.round(imgEl.naturalHeight * scale);
+    var g = c.getContext('2d');
+    g.fillStyle = '#FFFA85'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(imgEl, 0, 0, c.width, c.height);
+    c.toBlob(function (blob) {
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      toast(fileName() + ' (' + Math.round(blob.size / 1024) + 'KB) 저장했습니다.');
+    }, 'image/jpeg', 0.86);
+  });
+
+  // 미리보기를 상자 폭에 맞춰 줄인다
+  function fit() {
+    var w = $('mockWrap').clientWidth - 32, s = Math.min(1, w / 1088), m = $('mock');
+    m.style.transform = 'scale(' + s + ')';
+    $('mockWrap').style.height = (m.offsetHeight * s + 32) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  setPage(0); fit();
+})();
+</script>
+</body>
+</html>

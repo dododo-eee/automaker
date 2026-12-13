@@ -15,12 +15,17 @@
 
 첫 게시 전에 `aistudy.html`의 (예시) 카드 2개와 `aistudy/sample_01.html`을 지운다.
 
+## 히어로 그림 (`images/`)
+
+`hero_home.jpg`, `hero_program.jpg`, `hero_aistudy.jpg`, `hero_salarystudy.jpg`를 올리면 각 페이지 히어로 배경으로 나온다. 파일이 없으면 레몬 단색으로 나온다.
+
 ## 도구 (`tools/`)
 
 | 파일 | 내용 |
 | --- | --- |
 | `tutorial_builder.html` | 튜토리얼 생성기. 업무 자료를 붙여 넣으면 단계·화면 그림·비고가 자동으로 만들어지고, 입력칸에서 고치면 미리보기에 바로 반영된다. PC 브라우저에서 인터넷 연결 없이 동작하며 자료를 외부로 보내지 않는다 |
 | `tutorial_template.html` | 튜토리얼 기준 템플릿 |
+| `hero_image.html` | 히어로 그림 만들기. 디자인 규칙을 담은 요청문으로 ChatGPT를 열고, 받은 그림을 사이트 머리에 맞춰 본 뒤 `images/hero_페이지.jpg`로 저장한다 |
 | `build_builder.py` | 템플릿을 고친 뒤 실행하면 생성기와 예시 튜토리얼을 다시 만든다: `python3 tools/build_builder.py` |
 | `튜토리얼_작업계획표.html` | 작업 계획표 (단계별 기록, MD 저장) |
 

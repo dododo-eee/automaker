@@ -80,7 +80,7 @@ a { color: inherit; }
 
 /* 2. 헤더: 히어로 바로 아래에 붙인다 */
 .site-header {
-  background: var(--paper);
+  background: var(--line); /* #C9C9B5 */
   border-top: 1px solid var(--line-strong);
   padding: 0 32px 0 48px;
   display: flex;
@@ -97,7 +97,7 @@ a { color: inherit; }
   padding: 20px 2px 15px;
   border-bottom: 5px solid transparent;
 }
-.site-nav a:hover { border-bottom-color: var(--line); }
+.site-nav a:hover { border-bottom-color: var(--line-strong); }
 .site-nav a[aria-current="page"] { border-bottom-color: var(--lime); }
 
 /* 3. 콘텐츠 박스 */
@@ -126,15 +126,27 @@ a { color: inherit; }
 
 /* 목록 페이지 */
 .list-tools { display: flex; gap: 12px 16px; flex-wrap: wrap; align-items: center; margin: -8px 0 28px; }
-.search {
+.search-field {
   flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid var(--ink);
+  padding: 2px 2px 0;
+}
+.search-field:focus-within { box-shadow: 0 1px 0 0 var(--ink); }
+.search-icon { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.search {
+  flex: 1; min-width: 0;
   font: inherit; font-size: 15px;
   color: var(--ink);
-  background: #fff;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  padding: 9px 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 8px 0;
 }
+.search::placeholder { color: var(--sub); }
+.search:focus-visible { outline: none; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip {
   font: inherit; font-size: 14px; font-weight: 700;
@@ -160,6 +172,10 @@ a { color: inherit; }
 .site-footer a { color: var(--ink); }
 .copyright { margin-top: 4px !important; }
 
+/* 히어로 그림: images/hero_페이지.jpg 가 있으면 히어로 배경으로 깐다 (없으면 레몬 단색) */
+.hero.has-art { background-image: var(--hero-art); background-size: cover; background-position: right center; background-repeat: no-repeat; }
+.hero.has-art .sample { display: none; }
+
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 @media (max-width: 880px) {
@@ -183,7 +199,7 @@ a { color: inherit; }
 <div class="page">
 
   <div class="top">
-    <section class="hero">
+    <section class="hero" data-art="images/hero_aistudy.jpg">
     <div>
       <p class="hero-eyebrow">자동 재생 안내</p>
       <h1>AI 스터디</h1>
@@ -211,7 +227,10 @@ a { color: inherit; }
     <section class="box">
       <h2 class="box-title">안내 목록</h2>
       <div class="list-tools">
-        <input class="search" id="search" type="search" placeholder="제목이나 내용으로 찾기" aria-label="안내 검색">
+        <label class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 20.5 20.5"/></svg>
+          <input class="search" id="search" type="search" placeholder="제목이나 내용으로 찾기" aria-label="안내 검색">
+        </label>
         <div class="chips" id="chips" role="group" aria-label="카테고리"></div>
         <span class="list-count" id="listCount" aria-live="polite"></span>
       </div>
@@ -235,7 +254,7 @@ a { color: inherit; }
 
   <footer class="site-footer">
     <p><a href="mailto:gogoquick@sen.go.kr">gogoquick@sen.go.kr</a></p>
-    <p class="copyright">Copyright © 2026 도도똘이. All rights reserved.</p>
+    <p class="copyright">Copyright © 2026 도똘이. All rights reserved.</p>
   </footer>
 </div>
 <script>
@@ -295,6 +314,16 @@ a { color: inherit; }
   }
   search.addEventListener('input', apply);
   apply();
+})();
+</script>
+<script>
+// 히어로 그림 파일이 있을 때만 배경으로 쓴다
+(function () {
+  var hero = document.querySelector('.hero[data-art]');
+  if (!hero || window.matchMedia('(max-width: 880px)').matches) return;
+  var img = new Image();
+  img.onload = function () { hero.style.setProperty('--hero-art', 'url("' + img.src + '")'); hero.classList.add('has-art'); };
+  img.src = hero.getAttribute('data-art');
 })();
 </script>
 </body>
