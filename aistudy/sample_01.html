@@ -109,6 +109,31 @@ button { font: inherit; color: inherit; }
 .m-bubble ol { margin: 0; padding-left: 18px; }
 .m-muted { color: var(--sub); }
 
+/* 자동 화면: 생성기가 자료에서 만든 화면 그림 */
+.am { margin: -18px; min-height: 356px; display: flex; flex-direction: column; background: #fff; }
+.am-menu { display: flex; gap: 4px; flex-wrap: wrap; padding: 8px 12px; background: #F6F6EA; border-bottom: 1px solid var(--line); }
+.am-menu span { padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 700; color: var(--sub); }
+.am-menu span.on { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+.am-body { flex: 1; padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
+.am-crumb { font-size: 12px; color: var(--sub); }
+.am-head { font-weight: 800; font-size: 17px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.am-row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; font-size: 13px; }
+.am-label { color: var(--sub); font-weight: 700; }
+.am-input { display: block; border: 1px solid var(--line-strong); border-radius: 5px; padding: 7px 10px; color: var(--sub); background: var(--paper); min-height: 34px; }
+.am-checks { display: flex; gap: 8px 16px; flex-wrap: wrap; }
+.am-check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; padding: 4px 6px; }
+.am-check i { width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; }
+.am-lines { display: grid; gap: 8px; }
+.am-lines i { display: block; height: 9px; border-radius: 5px; background: var(--outer); }
+.am-lines i:nth-child(2) { width: 82%; }
+.am-lines i:nth-child(3) { width: 64%; }
+.am-doc { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; background: var(--paper); font-size: 13px; }
+.am-doc b { display: block; font-size: 15px; margin-bottom: 6px; }
+.am-doc p { margin: 0; color: var(--sub); }
+.am-btns { margin-top: auto; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding-top: 6px; }
+.am-btn { padding: 6px 16px; border-radius: 5px; border: 1px solid var(--line-strong); background: var(--paper); font-weight: 700; font-size: 13px; }
+.am-btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
 /* 조작 줄 */
 .controls { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 16px 48px 24px; border-top: 1px solid var(--line); }
 .play { width: 40px; height: 40px; padding: 0; margin-left: -8px; border: 0; background: none; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; }
@@ -278,7 +303,9 @@ button { font: inherit; color: inherit; }
   var DEFAULT_MS = 5000;
   var MAX_DT = 100; // 다른 탭에서 돌아와도 한 번에 많이 넘어가지 않게
 
-  var idx = 0, elapsed = 0, playing = true, ended = false, last = null;
+  // startStep, paused: 생성기 미리보기에서만 쓴다
+  var idx = Math.max(0, Math.min(n - 1, data.startStep || 0)), elapsed = 0, playing = !data.paused, ended = false, last = null;
+  if ('startStep' in data) document.querySelector('.player').scrollIntoView();
   var $ = function (id) { return document.getElementById(id); };
   function pad(i) { return (i < 9 ? '0' : '') + (i + 1); }
   function dur(i) { return steps[i].duration > 0 ? steps[i].duration : DEFAULT_MS; }
