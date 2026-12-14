@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>(시험) 게시 확인용 안내</title>
+<style>
+:root {
+  --lemon: #FFFA85;
+  --paper: #FFFEF9;
+  --ink: #191A12;
+  --sub: #52523C;
+  --outer: #E9E9DB;
+  --line: #C9C9B5;
+  --line-strong: #9D9D6E;
+  --lime: #D7F56B; /* 헤더 메뉴 선택 줄, 화면 예시 번호표, 비고 번호 */
+  --serif: "KoPub Batang", "KoPubBatang", "KoPubWorld Batang", "Noto Serif KR", "Noto Serif CJK KR", "바탕", "Batang", serif;
+  --sans: "SF Pro KR", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "맑은 고딕", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--outer); color: var(--ink); font: 16px/1.7 var(--sans); word-break: keep-all; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.page { max-width: 1120px; margin: 0 auto; padding: 16px; }
+
+/* 히어로 + 헤더 */
+.top { border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.hero { background: var(--lemon); padding: 36px 48px 32px; }
+.back { display: inline-block; font-size: 14px; font-weight: 700; text-decoration: none; margin-bottom: 18px; border-bottom: 1px solid var(--ink); }
+.hero-eyebrow { font-weight: 700; font-size: 14px; margin: 0 0 10px; }
+.hero h1 { font-family: var(--serif); font-weight: 800; font-size: clamp(32px, 4.4vw, 52px); line-height: 1.18; letter-spacing: -0.02em; margin: 0 0 12px; }
+.hero-desc { color: var(--sub); font-size: 16px; margin: 0; max-width: 40em; }
+
+.site-header {
+  background: var(--line); /* #C9C9B5 */
+  border-top: 1px solid var(--line-strong);
+  padding: 0 32px 0 48px;
+  display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap;
+}
+.brand { font-family: var(--serif); font-weight: 800; font-size: 22px; text-decoration: none; margin-right: auto; padding: 14px 0; }
+.site-nav { display: flex; gap: 0 28px; flex-wrap: wrap; }
+.site-nav a { text-decoration: none; font-weight: 700; font-size: 17px; padding: 20px 2px 15px; border-bottom: 5px solid transparent; }
+.site-nav a:hover { border-bottom-color: var(--line-strong); }
+.site-nav a[aria-current="page"] { border-bottom-color: var(--lime); }
+
+/* 플레이어 박스 */
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; margin-top: 16px; }
+.player { padding: 0 0 8px; overflow: hidden; }
+
+/* 상단 진행바: 단계마다 한 칸 */
+.bars { display: flex; gap: 6px; padding: 24px 48px 0; }
+.bar { flex: 1; height: 6px; background: var(--outer); border-radius: 3px; overflow: hidden; padding: 0; border: 0; cursor: pointer; }
+.bar span { display: block; height: 100%; width: 0; background: var(--ink); }
+
+.stage { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; padding: 32px 48px 32px; align-items: start; }
+.step-text { border-top: 1px solid var(--line); padding-top: 16px; }
+.step-count { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; }
+.step-no { color: var(--ink); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em; }
+.step-total { color: var(--sub); font-weight: 700; font-size: 15px; }
+.step-title { font-family: var(--serif); font-weight: 800; font-size: clamp(26px, 2.8vw, 34px); line-height: 1.25; margin: 8px 0 12px; }
+.step-desc { font-size: 16px; color: var(--ink); margin: 0; }
+.step-hint { margin: 18px 0 0; padding: 12px 14px; border-left: 4px solid var(--line-strong); background: #F6F6EA; font-size: 14px; color: var(--sub); }
+.step-hint b { color: var(--ink); margin-right: 6px; }
+
+/* 화면 예시 */
+.screen { border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; overflow: hidden; box-shadow: 0 10px 30px rgba(25, 26, 18, 0.08); }
+.screen-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: var(--outer); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--sub); font-weight: 700; }
+.screen-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.screen-bar span { margin-left: 8px; }
+.screen-body { position: relative; padding: 18px; min-height: 320px; font-size: 14px; }
+.screen-body img { display: block; width: 100%; height: auto; }
+.screen-body.has-img { padding: 0; min-height: 0; }
+.shot { position: relative; }
+.shot .mark { position: absolute; outline-offset: 0; }
+.shot .mark.label-in::after { top: 4px; right: 4px; }
+.stage.no-screen { grid-template-columns: 1fr; }
+.stage.no-screen .screen { display: none; }
+.fade { animation: fade .18s ease-out; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* 강조 박스: 먹색 테두리 + 연두 번호표 */
+.hl { position: relative; outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.hl[data-label]::after {
+  content: attr(data-label);
+  position: absolute; top: -14px; right: -12px;
+  background: var(--lime); color: var(--ink);
+  font-size: 12px; font-weight: 800; line-height: 1;
+  padding: 5px 7px; border-radius: 3px;
+  white-space: nowrap;
+}
+
+/* 화면 예시에 쓰는 부품 */
+.m-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.m-panel { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--paper); }
+.m-panel h4 { margin: 0 0 6px; font-size: 12px; color: var(--sub); }
+.m-panel p { margin: 0; font-size: 13px; line-height: 1.8; }
+.m-btn { display: inline-block; margin-top: 14px; padding: 6px 14px; border-radius: 6px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 13px; }
+.m-chat { display: grid; grid-template-columns: 120px 1fr; gap: 14px; min-height: 284px; }
+.m-side { border-right: 1px solid var(--line); padding-right: 12px; font-size: 13px; color: var(--sub); }
+.m-side .m-new { display: block; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink); font-weight: 700; margin-bottom: 12px; text-align: center; }
+.m-side p { margin: 0 0 6px; }
+.m-main { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+.m-empty { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--sub); font-size: 13px; }
+.m-input { border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--ink); background: var(--paper); display: flex; gap: 10px; align-items: flex-end; }
+.m-input p { margin: 0; flex: 1; }
+.m-input .m-send { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--paper); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+.m-bubble { align-self: flex-start; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.m-bubble.me { align-self: flex-end; background: #F6F6EA; }
+.m-bubble ol { margin: 0; padding-left: 18px; }
+.m-muted { color: var(--sub); }
+
+/* 자동 화면: 생성기가 자료에서 만든 화면 그림 */
+.am { margin: -18px; min-height: 356px; display: flex; flex-direction: column; background: #fff; }
+.am-menu { display: flex; gap: 4px; flex-wrap: wrap; padding: 8px 12px; background: #F6F6EA; border-bottom: 1px solid var(--line); }
+.am-menu span { padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 700; color: var(--sub); }
+.am-menu span.on { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+.am-body { flex: 1; padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
+.am-crumb { font-size: 12px; color: var(--sub); }
+.am-head { font-weight: 800; font-size: 17px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.am-row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; font-size: 13px; }
+.am-label { color: var(--sub); font-weight: 700; }
+.am-input { display: block; border: 1px solid var(--line-strong); border-radius: 5px; padding: 7px 10px; color: var(--sub); background: var(--paper); min-height: 34px; }
+.am-checks { display: flex; gap: 8px 16px; flex-wrap: wrap; }
+.am-check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; padding: 4px 6px; }
+.am-check i { width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; }
+.am-lines { display: grid; gap: 8px; }
+.am-lines i { display: block; height: 9px; border-radius: 5px; background: var(--outer); }
+.am-lines i:nth-child(2) { width: 82%; }
+.am-lines i:nth-child(3) { width: 64%; }
+.am-doc { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; background: var(--paper); font-size: 13px; }
+.am-doc b { display: block; font-size: 15px; margin-bottom: 6px; }
+.am-doc p { margin: 0; color: var(--sub); }
+.am-btns { margin-top: auto; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding-top: 6px; }
+.am-btn { padding: 6px 16px; border-radius: 5px; border: 1px solid var(--line-strong); background: var(--paper); font-weight: 700; font-size: 13px; }
+.am-btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+/* 조작 줄 */
+.controls { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 16px 48px 24px; border-top: 1px solid var(--line); }
+.play { width: 40px; height: 40px; padding: 0; margin-left: -8px; border: 0; background: none; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; }
+.play:hover { background: #F6F6EA; }
+.play svg { width: 22px; height: 22px; display: block; }
+.play .i-play { display: none; }
+.play.is-paused .i-play { display: block; }
+.play.is-paused .i-pause { display: none; }
+.dots { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.dot { width: 30px; height: 30px; border-radius: 3px; border: 1px solid var(--line); background: transparent; font-weight: 800; font-size: 13px; cursor: pointer; padding: 0; }
+.dot.done { background: #F6F6EA; }
+.dot[aria-current="step"] { background: var(--lemon); border-color: var(--line-strong); }
+.time { font-size: 13px; color: var(--sub); }
+
+/* 전체 단계 목록 */
+.notes-box { padding: 40px 48px; }
+.box-title { font-family: var(--serif); font-weight: 800; font-size: clamp(24px, 2.8vw, 32px); line-height: 1.2; margin: 0 0 20px; }
+.note-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.note-list li { border-top: 1px solid var(--line); padding: 14px 0 16px; display: flex; gap: 12px; align-items: flex-start; }
+.note-num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 3px; background: var(--lime); color: var(--ink); font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+.note-text { margin: 0; font-size: 15px; color: var(--ink); white-space: pre-line; }
+
+.site-footer { text-align: center; font-size: 13px; color: var(--sub); padding: 32px 0 24px; }
+.site-footer p { margin: 0; }
+.site-footer a { color: var(--ink); }
+.copyright { margin-top: 4px !important; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 880px) {
+  .hero { padding: 28px 24px; }
+  .site-header { padding: 0 24px; }
+  .bars { padding: 20px 24px 0; }
+  .stage { grid-template-columns: 1fr; padding: 24px; gap: 24px; }
+  .controls { padding: 16px 24px 20px; }
+  .notes-box { padding: 28px 24px; }
+  .note-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .page { padding: 10px; }
+  .site-header { padding: 0 16px; gap: 0; }
+  .brand { padding: 12px 0 0; }
+  .site-nav { gap: 0 18px; }
+  .site-nav a { font-size: 15px; padding: 10px 0 9px; border-bottom-width: 4px; }
+  .m-cols, .m-chat { grid-template-columns: 1fr; }
+  .m-side { border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 10px; }
+  .dots { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .fade { animation: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <section class="hero">
+      <a class="back" id="backLink" href="../aistudy.html">← AI 스터디 목록</a>
+      <p class="hero-eyebrow" id="tEyebrow"></p>
+      <h1 id="tTitle"></h1>
+      <p class="hero-desc" id="tSummary"></p>
+    </section>
+    <header class="site-header">
+      <a class="brand" href="../index.html">클릭.서울</a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="../index.html">홈</a>
+        <a href="../program.html">자동화 프로그램</a>
+        <a href="../aistudy.html" data-section="aistudy">AI 스터디</a>
+        <a href="../salarystudy.html" data-section="salarystudy">급여 스터디</a>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    <section class="box player" aria-label="자동 재생 안내">
+      <div class="bars" id="bars"></div>
+      <div class="stage" id="stage">
+        <div class="step-text">
+          <p class="step-count"><span class="step-no" id="sNo"></span><span class="step-total" id="sTotal"></span></p>
+          <h2 class="step-title" id="sTitle" aria-live="polite"></h2>
+          <p class="step-desc" id="sDesc"></p>
+          <p class="step-hint" id="sHint"><b>도움말</b><span></span></p>
+        </div>
+        <div class="screen">
+          <div class="screen-bar"><i></i><i></i><i></i><span id="sScreenTitle"></span></div>
+          <div class="screen-body" id="sScreen"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button type="button" class="play" id="btnPlay" aria-label="일시정지">
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="4.5" height="16" rx="1" fill="currentColor"/><rect x="14.5" y="4" width="4.5" height="16" rx="1" fill="currentColor"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>
+        </button>
+        <span class="time" id="sTime"></span>
+        <div class="dots" id="dots" role="group" aria-label="단계 바로가기"></div>
+      </div>
+    </section>
+
+    <section class="box notes-box" id="notesBox">
+      <h2 class="box-title">비고</h2>
+      <ul class="note-list" id="noteList"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><a href="mailto:gogoquick@sen.go.kr">gogoquick@sen.go.kr</a></p>
+    <p class="copyright">Copyright © 2026 도똘이. All rights reserved.</p>
+  </footer>
+</div>
+
+<!-- 튜토리얼 내용: 생성기는 아래 데이터만 바꿔 끼운다 -->
+<script type="application/json" id="tutorial-data">
+{
+  "section": "aistudy",
+  "category": "자료 정리",
+  "title": "(시험) 게시 확인용 안내",
+  "summary": "자동 게시가 잘 되는지 확인하려고 올리는 시험용 안내입니다. 확인 뒤 지웁니다.",
+  "notes": [
+    "시험용 안내입니다."
+  ],
+  "steps": [
+    {
+      "title": "자료의 개인정보 먼저 바꾸기",
+      "desc": "시험용 문장입니다. 실제 업무 내용이 아닙니다.",
+      "hint": "AI에는 바꾼 자료만 붙여 넣습니다.",
+      "screenTitle": "텍스트 가명·숫자 바꾸기",
+      "duration": 6000,
+      "mock": "<div class=\"m-panel\"><h4>시험<\/h4><p>시험용 화면입니다.<\/p><\/div>"
+    },
+    {
+      "title": "AI 대화창 열기",
+      "desc": "기관에서 사용이 허용된 AI 서비스를 열고 새 대화를 시작합니다.",
+      "hint": "사용 계정과 기관의 AI 활용 지침을 먼저 확인합니다.",
+      "screenTitle": "AI 대화창",
+      "duration": 5000,
+      "mock": "<div class=\"m-chat\"><div class=\"m-side\"><span class=\"m-new hl\" data-label=\"1\">+ 새 대화<\/span><p>지난 대화<\/p><p class=\"m-muted\">안내문 초안<\/p><p class=\"m-muted\">표 정리<\/p><\/div><div class=\"m-main\"><div class=\"m-empty\">무엇을 도와드릴까요?<\/div><div class=\"m-input\"><p class=\"m-muted\">메시지를 입력하세요<\/p><span class=\"m-send\">↑<\/span><\/div><\/div><\/div>"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var data = JSON.parse(document.getElementById('tutorial-data').textContent);
+  var steps = data.steps;
+  var n = steps.length;
+  var DEFAULT_MS = 5000;
+  var MAX_DT = 100; // 다른 탭에서 돌아와도 한 번에 많이 넘어가지 않게
+
+  // startStep, paused: 생성기 미리보기에서만 쓴다
+  var idx = Math.max(0, Math.min(n - 1, data.startStep || 0)), elapsed = 0, playing = !data.paused, ended = false, last = null;
+  if ('startStep' in data) document.querySelector('.player').scrollIntoView();
+  var $ = function (id) { return document.getElementById(id); };
+  function pad(i) { return (i < 9 ? '0' : '') + (i + 1); }
+  function dur(i) { return steps[i].duration > 0 ? steps[i].duration : DEFAULT_MS; }
+
+  // 머리 부분
+  var sectionName = data.section === 'salarystudy' ? '급여 스터디' : 'AI 스터디';
+  var listHref = '../' + (data.section === 'salarystudy' ? 'salarystudy' : 'aistudy') + '.html';
+  $('backLink').href = listHref;
+  $('backLink').textContent = '← ' + sectionName + ' 목록';
+  $('tEyebrow').textContent = sectionName + (data.category ? ' · ' + data.category : '');
+  $('tTitle').textContent = data.title;
+  $('tSummary').textContent = data.summary || '';
+  document.querySelectorAll('.site-nav a[data-section]').forEach(function (a) {
+    if (a.getAttribute('data-section') === (data.section || 'aistudy')) a.setAttribute('aria-current', 'page');
+  });
+
+  // 비고 1~4: 데이터의 notes 칸에 적은 글을 그대로 보여 준다
+  var notes = (data.notes || []).filter(function (t) { return t && String(t).trim(); });
+  if (!notes.length) $('notesBox').hidden = true;
+  notes.forEach(function (t, i) {
+    var li = document.createElement('li');
+    li.innerHTML = '<span class="note-num"></span><p class="note-text"></p>';
+    li.firstChild.textContent = i + 1;
+    li.firstChild.setAttribute('aria-label', '비고 ' + (i + 1));
+    li.lastChild.textContent = String(t).trim();
+    $('noteList').appendChild(li);
+  });
+
+  // 진행바, 번호 칸
+  var bars = [], dots = [];
+  steps.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'bar';
+    b.innerHTML = '<span></span><span class="sr">' + (i + 1) + '단계로</span>';
+    b.addEventListener('click', function () { go(i, true); });
+    $('bars').appendChild(b); bars.push(b.firstChild);
+
+    var d = document.createElement('button');
+    d.type = 'button'; d.className = 'dot'; d.textContent = i + 1;
+    d.setAttribute('aria-label', (i + 1) + '단계: ' + s.title);
+    d.addEventListener('click', function () { go(i, true); });
+    $('dots').appendChild(d); dots.push(d);
+  });
+
+  function render() {
+    var s = steps[idx];
+    $('sNo').textContent = pad(idx);
+    $('sTotal').textContent = '/ ' + pad(n - 1);
+    $('sTitle').textContent = s.title;
+    $('sDesc').textContent = s.desc || '';
+    $('sHint').hidden = !s.hint;
+    $('sHint').lastChild.textContent = s.hint || '';
+    $('sScreenTitle').textContent = s.screenTitle || '';
+    var scr = $('sScreen');
+    $('stage').classList.toggle('no-screen', !s.image && !s.mock);
+    scr.classList.toggle('has-img', !!s.image);
+    if (s.image) {
+      // 캡처 이미지 + 강조 박스(위치는 이미지 크기에 대한 %)
+      scr.innerHTML = '';
+      var shot = document.createElement('div');
+      shot.className = 'shot';
+      var img = document.createElement('img');
+      img.src = s.image; img.alt = s.imageAlt || s.title;
+      shot.appendChild(img);
+      (s.marks || []).forEach(function (m) {
+        var box = document.createElement('div');
+        box.className = 'hl mark' + (m.y < 8 ? ' label-in' : '');
+        box.style.left = m.x + '%'; box.style.top = m.y + '%';
+        box.style.width = m.w + '%'; box.style.height = m.h + '%';
+        if (m.label) box.setAttribute('data-label', m.label);
+        shot.appendChild(box);
+      });
+      scr.appendChild(shot);
+    } else {
+      scr.innerHTML = s.mock || '';
+    }
+    scr.classList.remove('fade'); void scr.offsetWidth; scr.classList.add('fade');
+    dots.forEach(function (d, i) {
+      d.classList.toggle('done', i < idx);
+      if (i === idx) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
+    });
+  }
+
+  function paint() {
+    bars.forEach(function (b, i) {
+      var w = i < idx ? 100 : i > idx ? 0 : Math.min(100, elapsed / dur(idx) * 100);
+      b.style.width = w + '%';
+    });
+    $('sTime').textContent = ended ? '' : Math.ceil((dur(idx) - elapsed) / 1000) + '초 남음';
+    var btn = $('btnPlay');
+    btn.classList.toggle('is-paused', !playing);
+    btn.setAttribute('aria-label', playing ? '일시정지' : '재생');
+  }
+
+  function go(i, byUser) {
+    idx = Math.max(0, Math.min(n - 1, i));
+    elapsed = 0;
+    ended = false;
+    render();
+    paint();
+  }
+
+  function frame(t) {
+    if (last === null) last = t;
+    var dt = Math.min(t - last, MAX_DT);
+    last = t;
+    if (playing && !ended) {
+      elapsed += dt;
+      if (elapsed >= dur(idx)) {
+        if (idx < n - 1) { go(idx + 1); }
+        else { elapsed = dur(idx); ended = true; playing = false; }
+      }
+    }
+    paint();
+    requestAnimationFrame(frame);
+  }
+
+  function togglePlay() {
+    if (ended) { playing = true; go(0); return; }
+    playing = !playing;
+    paint();
+  }
+
+  $('btnPlay').addEventListener('click', togglePlay);
+  document.addEventListener('keydown', function (e) {
+    var tag = e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowLeft') { go(idx - 1, true); }
+    else if (e.key === 'ArrowRight') { go(idx + 1, true); }
+    else if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'A') { e.preventDefault(); togglePlay(); }
+  });
+
+  render();
+  paint();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
