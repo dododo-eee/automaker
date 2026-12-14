@@ -91,7 +91,7 @@
 
 ## 8. 바닥글
 
-- 첫 줄: 연락처 `gogoquick@sen.go.kr` (메일 링크)
+- 첫 줄: 연락처 `doddoleeee@gmail.com` (메일 링크)
 - 둘째 줄: `Copyright © 2026 도똘이. All rights reserved.`
 - 가운데 정렬, 보조 글자색 13px.
 

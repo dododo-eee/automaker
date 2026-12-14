@@ -17,7 +17,7 @@ var CONFIG = {
   SECTIONS: { aistudy: 'AI 스터디', salarystudy: '급여 스터디' },
   MAX_BYTES: 2 * 1024 * 1024,          // 한 파일 최대 2MB
   // 생성기의 예시 문구에 들어 있는 가짜 번호는 검사에서 제외한다
-  PII_ALLOW: ['010-0000-0000', '010-1234-5678', 'gogoquick@sen.go.kr']
+  PII_ALLOW: ['010-0000-0000', '010-1234-5678', 'doddoleeee@gmail.com']
 };
 
 var COL = { PLACE: 1, LINK: 2, STATUS: 3, DATE: 4, MEMO: 5 };
