@@ -231,3 +231,50 @@ function putFile_(path, text, message, sha) {
   if (sha) body.sha = sha;
   return gh_('put', contentsPath_(path), body);
 }
+
+/* ───────── 웹앱: 생성기가 보낸 HTML을 드라이브에 올리고 시트에 한 줄 넣는다 ─────────
+ * 배포: 배포 > 새 배포 > 유형 "웹 앱" > 실행 사용자 "나" > 액세스 "모든 사용자"
+ * 보안: 암호(UPLOAD_KEY)가 맞아야만 동작한다. 암호는 스크립트 속성에만 둔다.
+ * 스크립트 속성: UPLOAD_KEY, FOLDER_ID(드라이브 clickseoul-tutorial 폴더 ID), SHEET_ID(시트 ID)
+ */
+function doPost(e) {
+  var json = function (o) {
+    return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  };
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var body = JSON.parse(e.postData.contents);
+    var expected = props.getProperty('UPLOAD_KEY');
+    if (!expected || body.key !== expected) return json({ ok: false, message: '암호가 맞지 않습니다.' });
+
+    var name = String(body.fileName || '');
+    if (!/^[A-Za-z0-9_-]+\.html$/.test(name)) return json({ ok: false, message: '파일 이름 규칙이 맞지 않습니다.' });
+    var html = String(body.html || '');
+    if (html.length > CONFIG.MAX_BYTES) return json({ ok: false, message: '파일이 너무 큽니다.' });
+
+    var info = parseTutorial_(html);                    // 튜토리얼 데이터가 있는지 확인
+    var hits = scanPii_(html);
+    if (hits.length) return json({ ok: false, message: '개인정보로 보이는 값이 있어 올리지 않았습니다: ' + hits.join(', ') });
+
+    // 드라이브: 같은 이름이 있으면 내용만 바꾸고, 없으면 새로 만든다
+    var folder = DriveApp.getFolderById(props.getProperty('FOLDER_ID'));
+    var found = folder.getFilesByName(name);
+    var file, isNew = !found.hasNext();
+    if (isNew) file = folder.createFile(name, html, MimeType.HTML);
+    else { file = found.next(); file.setContent(html); }
+    var link = file.getUrl();
+
+    // 시트: 같은 링크 줄이 있으면 다시 넣지 않는다 (중복 방지)
+    var book = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
+    var sheet = book.getSheets()[0];
+    var last = sheet.getLastRow();
+    var links = last >= 2 ? sheet.getRange(2, COL.LINK, last - 1, 1).getValues() : [];
+    var dup = links.some(function (r) { return String(r[0]) === link; });
+    if (!dup) {
+      sheet.appendRow([info.section, link, '대기', '', info.title]);
+    }
+    return json({ ok: true, url: link, message: (isNew ? '새로 올림' : '다시 올림') + (dup ? ', 시트 줄은 이미 있음' : ', 시트에 한 줄 추가') });
+  } catch (err) {
+    return json({ ok: false, message: String(err && err.message ? err.message : err) });
+  }
+}
