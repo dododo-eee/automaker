@@ -86,28 +86,44 @@ ol.legend p { margin:2px 0 0; font-size:14px; color:var(--sub); }
   var bin = atob(document.getElementById('gen-b64').textContent.trim()), bytes = new Uint8Array(bin.length);
   for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   frame.srcdoc = new TextDecoder('utf-8').decode(bytes);
+  var items = [];
+  function rectOf(p, doc) {
+    if (!p.sel) return null;
+    var el = doc.querySelector(p.sel); if (!el) return null;
+    if (p.text) { var r = doc.createRange(); r.selectNodeContents(el); var t = r.getBoundingClientRect(); if (t.width) return t; }
+    return el.getBoundingClientRect();
+  }
+  function build() {
+    overlay.innerHTML = ''; items = [];
+    PINS.forEach(function (p) {
+      var hl = document.createElement('div'); hl.className = 'box-hl';
+      var pin = document.createElement('span'); pin.className = 'pin'; pin.textContent = p.n;
+      overlay.appendChild(hl); overlay.appendChild(pin);
+      items.push({ p: p, hl: hl, pin: pin, last: '' });
+    });
+  }
   function place() {
     var doc = frame.contentDocument; if (!doc || !doc.body) return;
     var fr = frame.getBoundingClientRect(), sr = stage.getBoundingClientRect();
     frame.style.height = doc.documentElement.scrollHeight + 'px';
-    overlay.innerHTML = '';
     var ox = fr.left - sr.left, oy = fr.top - sr.top;
-    PINS.forEach(function (p) {
-      if (!p.sel) return;
-      var el = doc.querySelector(p.sel); if (!el) return;
-      var b = el.getBoundingClientRect();
+    items.forEach(function (it) {
+      var b = rectOf(it.p, doc);
+      var key = b ? [b.left, b.top, b.width, b.height, ox, oy].map(Math.round).join(',') : 'none';
+      if (key === it.last) return;
+      it.last = key;
+      if (!b) { it.hl.style.display = 'none'; it.pin.style.display = 'none'; return; }
       var L = ox + b.left, T = oy + b.top;
-      var hl = document.createElement('div'); hl.className = 'box-hl';
-      hl.style.left = L + 'px'; hl.style.top = T + 'px'; hl.style.width = b.width + 'px'; hl.style.height = b.height + 'px';
-      overlay.appendChild(hl);
-      var pin = document.createElement('span'); pin.className = 'pin'; pin.textContent = p.n;
-      pin.style.left = L + 'px'; pin.style.top = T + 'px';
-      overlay.appendChild(pin);
+      it.hl.style.display = ''; it.pin.style.display = '';
+      it.hl.style.left = L + 'px'; it.hl.style.top = T + 'px'; it.hl.style.width = b.width + 'px'; it.hl.style.height = b.height + 'px';
+      it.pin.style.left = L + 'px'; it.pin.style.top = T + 'px';
     });
   }
-  frame.addEventListener('load', function () { [300, 900, 1800].forEach(function (t) { setTimeout(place, t); }); });
+  build();
+  frame.addEventListener('load', place);
   window.addEventListener('resize', place);
   if (window.ResizeObserver) new ResizeObserver(place).observe(stage);
+  setInterval(place, 200);
 })();
 </script>
 </body></html>
