@@ -159,6 +159,13 @@ details.help code { font-family: Consolas, monospace; background: #F6F6EA; paddi
   .grid, .step-body, .notes { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+/* 필드 설명: ? 를 누르면 잠깐 떴다가 사라진다 */
+.qh { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; margin-left:6px; padding:0; border:1px solid var(--ink); border-radius:50%; background:var(--paper); color:var(--ink); font:800 12px/1 var(--sans); cursor:pointer; vertical-align:middle; }
+.qh:hover, .qh:focus-visible { background:var(--lime); outline:2px solid var(--ink); outline-offset:1px; }
+.qbub { position:fixed; z-index:200; max-width:300px; background:var(--ink); color:var(--paper); font:13px/1.55 var(--sans); padding:9px 12px; border-radius:6px; box-shadow:0 6px 18px rgba(25,26,18,.25); word-break:keep-all; animation:qfade .15s ease-out; }
+.qbub b { display:block; margin-bottom:2px; color:var(--lime); }
+@keyframes qfade { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
 </style>
 </head>
 <body>
@@ -1264,6 +1271,78 @@ var Auto = (function () {
   if (!TEMPLATE) alert('템플릿이 들어 있지 않습니다. build_builder.py로 생성기를 다시 만드세요.');
   renderAll();
   refreshLive();
+})();
+</script>
+<script>
+// 필드 설명 (? 누르면 잠깐 보인다)
+(function () {
+  var HELP = {
+    '게시할 곳': 'AI 스터디 또는 급여 스터디. 튜토리얼이 어느 목록에 올라갈지 정합니다.',
+    '카테고리': '목록 위쪽 분류 칩이 됩니다 (예: 자료 정리, 프롬프트). 직접 쓸 수도 있습니다.',
+    '제목': '튜토리얼 맨 위 큰 글씨이고, 목록 카드의 제목이 됩니다.',
+    '한 줄 요약': '제목 아래 짧은 설명이고, 목록 카드의 설명 줄이 됩니다.',
+    '파일 이름': '날짜_영문이름.html. 영문 이름은 제목에서 자동으로 만듭니다. 한 번 올린 뒤에는 바꾸지 마세요.',
+    'step:제목': '그 화면에서 할 일을 짧게 씁니다. 큰 글씨로 나옵니다.',
+    'step:설명': '제목 아래 본문입니다. 여러 줄을 쓸 수 있습니다.',
+    'step:도움말': '본문 아래 회색 상자에 나옵니다. 주의할 점이나 요령을 씁니다. 없으면 비웁니다.',
+    'step:화면 이름': '화면 상자 위쪽 제목 줄에 나옵니다 (예: 에듀파인, 클로드).',
+    'step:표시 시간': '이 화면이 자동으로 머무는 시간입니다. 2~60초.',
+    'step:화면 그림': '자동 화면: 아래 칸으로 그림을 만듭니다. 캡처 이미지: 마스킹한 캡처와 표시를 넣습니다. 없음: 글만 나옵니다.',
+    'step:메뉴 경로': '업무관리 > 문서 > 기안처럼 씁니다. 화면 위쪽 메뉴로 나옵니다.',
+    'step:단추': '쉼표로 구분 (예: 조회, 저장). 마지막 단추가 진한 기본 단추입니다.',
+    'step:입력칸': '쉼표로 구분 (예: 제목, 금액). 이름표와 빈 입력칸으로 나옵니다.',
+    'step:선택 항목': '쉼표로 구분 (예: 전체, 재직자). 체크 항목으로 나옵니다.',
+    'step:요점': '줄마다 하나씩. 단추·입력칸이 없을 때 번호 카드로 나옵니다.',
+    'step:강조할 곳': '화면에서 강조 테두리를 씌울 칸. 자동을 두면 자동으로 고릅니다.',
+    'step:번호표 글자': '강조 칸 옆 연두색 번호표 글자. 비우면 자동으로 씁니다.'
+  };
+  function keyOf(label) {
+    var txt = label.textContent.replace(/\s*\(.*$/, '').trim();
+    var step = label.closest('.step') ? 'step:' : '';
+    return step + txt;
+  }
+  function decorate(root) {
+    root.querySelectorAll('.field > label, .field > .label').forEach(function (label) {
+      if (label.getAttribute('data-help-done')) return;
+      label.setAttribute('data-help-done', '1');
+      var key = keyOf(label);
+      if (!HELP[key]) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'qh'; b.textContent = '?';
+      b.setAttribute('aria-label', key + ' 설명 보기'); b.setAttribute('data-help', key);
+      label.appendChild(b);
+    });
+  }
+  var bub = null, timer = null;
+  function hide() { if (bub) bub.remove(); bub = null; clearTimeout(timer); }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.qh');
+    if (!btn) { if (bub && !e.target.closest('.qbub')) hide(); return; }
+    e.preventDefault(); e.stopPropagation();
+    var same = bub && bub.getAttribute('data-for') === btn.getAttribute('data-help');
+    hide();
+    if (same) return;
+    bub = document.createElement('div');
+    bub.className = 'qbub'; bub.setAttribute('role', 'tooltip');
+    bub.setAttribute('data-for', btn.getAttribute('data-help'));
+    bub.innerHTML = '<b></b><span></span>';
+    bub.querySelector('b').textContent = btn.getAttribute('data-help').replace(/^step:/, '단계 · ');
+    bub.querySelector('span').textContent = HELP[btn.getAttribute('data-help')];
+    document.body.appendChild(bub);
+    var r = btn.getBoundingClientRect(), w = bub.offsetWidth;
+    var left = Math.min(Math.max(8, r.left - 4), window.innerWidth - w - 8);
+    var top = r.bottom + 8;
+    if (top + bub.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - bub.offsetHeight - 8);
+    bub.style.left = left + 'px'; bub.style.top = top + 'px';
+    timer = setTimeout(hide, 3800);
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  var queued = false;
+  new MutationObserver(function () {
+    if (queued) return; queued = true;
+    requestAnimationFrame(function () { queued = false; decorate(document.body); });
+  }).observe(document.body, { childList: true, subtree: true });
+  decorate(document.body);
 })();
 </script>
 </body>
