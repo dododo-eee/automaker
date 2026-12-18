@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로그램 업데이트 양식</title>
+</head>
+<body>
+<!--
+  사용법
+  1. 아래 JSON 값만 고칩니다. 따옴표(")와 쉼표(,)는 지우지 마세요.
+  2. 파일 이름은 영문, 숫자, _, -만 씁니다. 예: data_sok.html
+     (같은 이름으로 다시 올리면 페이지와 목록이 새 내용으로 바뀝니다)
+  3. 개인정보(이름, 전화번호, 메일, 계좌)는 넣지 마세요.
+  4. download에는 https://로 시작하는 내려받기 주소만 넣습니다. 없으면 "" 로 둡니다.
+  5. updated는 2026-12-18 형식입니다.
+-->
+<script type="application/json" id="program-data">
+{
+  "section": "program",
+  "category": "자료 서식",
+  "title": "데이터 쏙",
+  "summary": "자료를 연결하면, 서식이 채워집니다.",
+  "version": "1.0",
+  "updated": "2026-12-18",
+  "download": "",
+  "features": [
+    "엑셀, 한글, PDF의 표를 읽습니다.",
+    "저장한 뒤에는 값과 합계를 다시 대조할 수 있습니다."
+  ],
+  "notes": "인터넷 연결 없이 동작하며 자료를 밖으로 보내지 않습니다."
+}
+</script>
+</body>
+</html>
