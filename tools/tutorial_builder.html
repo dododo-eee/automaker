@@ -984,7 +984,7 @@ var Auto = (function () {
       '<div class="field"><label>GPT에 줄 지시문 (이 단계 화면 한 장)</label><textarea data-ak="prompt" rows="9"></textarea></div>' +
       '<div class="ai-row"><button type="button" class="btn small" data-act="copy">지시문 복사</button>' +
       '<button type="button" class="btn small" data-act="reset">자동으로 되돌리기</button></div>' +
-      '<p class="ai-hint">ChatGPT에 붙여 넣어 그림을 만든 뒤, 아래 「이미지 넣기」로 넣으세요. 지시문을 고치면 고친 글을 씁니다. 단계 내용을 바꾸면 자동 지시문이 새로 만들어집니다.</p>' +
+      '<p class="ai-hint">ChatGPT에 붙여 넣어 그림을 만든 뒤, 아래 「이미지 넣기」로 넣으세요. 그림 속 한글이 깨지면 글자 없이 다시 요청하세요. 지시문을 고치면 고친 글을 씁니다. 단계 내용을 바꾸면 자동 지시문이 새로 만들어집니다.</p>' +
       '<div class="ai-shot"></div>';
     var ta = box.querySelector('textarea');
     ta.value = aiPrompt(s);
@@ -1041,7 +1041,7 @@ var Auto = (function () {
     if (!s.image) {
       var empty = document.createElement('div');
       empty.className = 'shot-empty';
-      empty.innerHTML = '<span>마스킹 도구로 가린 캡처만 넣으세요.</span>';
+      empty.innerHTML = '<span>' + (s.kind === 'ai' ? 'ChatGPT로 만든 그림을 넣으세요. 사람 얼굴이나 실제 화면이 그대로 보이면 넣지 않습니다.' : '마스킹 도구로 가린 캡처만 넣으세요.') + '</span>';
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn small'; b.textContent = '이미지 넣기';
       b.addEventListener('click', function () { file.click(); });
