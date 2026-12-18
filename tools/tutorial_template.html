@@ -108,6 +108,7 @@ button { font: inherit; color: inherit; }
 .screen-body { position: relative; padding: 18px; min-height: 320px; font-size: 14px; }
 .screen-body img { display: block; width: 100%; height: auto; }
 .screen-body.has-img { padding: 0; min-height: 0; }
+.screen-body iframe.scene { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; background: #fff; }
 .shot { position: relative; }
 .shot .mark { position: absolute; outline-offset: 0; }
 .shot .mark.label-in::after { top: 4px; right: 4px; }
@@ -546,8 +547,8 @@ button { font: inherit; color: inherit; }
     $('sHint').lastChild.textContent = s.hint || '';
     $('sScreenTitle').textContent = s.screenTitle || '';
     var scr = $('sScreen');
-    $('stage').classList.toggle('no-screen', !s.image && !s.mock);
-    scr.classList.toggle('has-img', !!s.image);
+    $('stage').classList.toggle('no-screen', !s.image && !s.mock && !s.scene);
+    scr.classList.toggle('has-img', !!(s.image || s.scene));
     if (s.image) {
       // 캡처 이미지 + 강조 박스(위치는 이미지 크기에 대한 %)
       scr.innerHTML = '';
@@ -565,6 +566,13 @@ button { font: inherit; color: inherit; }
         shot.appendChild(box);
       });
       scr.appendChild(shot);
+    } else if (s.scene) {
+      // 장면 HTML: AI가 만든 움직이는 화면을 샌드박스 안에서 그대로 보여 준다 (바깥 주소 없이 동작)
+      scr.innerHTML = '';
+      var fr = document.createElement('iframe');
+      fr.className = 'scene'; fr.setAttribute('sandbox', 'allow-scripts'); fr.title = s.title;
+      fr.srcdoc = s.scene;
+      scr.appendChild(fr);
     } else {
       scr.innerHTML = s.mock || '';
     }
