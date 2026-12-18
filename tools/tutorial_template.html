@@ -60,25 +60,33 @@ button { font: inherit; color: inherit; }
 .step-title { font-family: var(--serif); font-weight: 800; font-size: clamp(26px, 2.8vw, 34px); line-height: 1.25; margin: 8px 0 12px; }
 .step-desc { font-size: 16px; color: var(--ink); margin: 0; }
 /* 설명 모션: 생성기에서 고른 모션과 초(motionSec)로 움직인다 */
-.step-desc.mo-slide { animation: moSlide var(--mo-dur, 1s) ease-out both; }
+.step-desc.mo-slide { animation: moSlide var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
 @keyframes moSlide { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .step-desc.mo-caret::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: currentColor; animation: moBlink 0.9s steps(1) infinite; }
 @keyframes moBlink { 50% { opacity: 0; } }
 .step-desc .mo-ch { animation: moFade calc(var(--mo-dur, 1s) * 0.4) linear both; }
 @keyframes moFade { from { opacity: 0; } to { opacity: 1; } }
-.step-desc.mo-left { animation: moLeft var(--mo-dur, 1s) ease-out both; }
+.step-desc.mo-left { animation: moLeft var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
 @keyframes moLeft { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
-.step-desc.mo-right { animation: moRight var(--mo-dur, 1s) ease-out both; }
+.step-desc.mo-right { animation: moRight var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
 @keyframes moRight { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
-.step-desc.mo-fade { animation: moFadeAll var(--mo-dur, 1s) ease-out both; }
+.step-desc.mo-fade { animation: moFadeAll var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
 @keyframes moFadeAll { from { opacity: 0; } to { opacity: 1; } }
-.step-desc.mo-zoom { animation: moZoom var(--mo-dur, 1s) ease-out both; transform-origin: left center; }
+.step-desc.mo-zoom { animation: moZoom var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; transform-origin: left center; }
 @keyframes moZoom { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
-.step-desc.mo-blur { animation: moBlur var(--mo-dur, 1s) ease-out both; }
+.step-desc.mo-blur { animation: moBlur var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
 @keyframes moBlur { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
 .step-desc .mo-sen { animation: moFade calc(var(--mo-dur, 1s) * 0.3) linear both; }
-.step-desc .mo-hl { background: linear-gradient(transparent 55%, #d9f99d 55%) no-repeat 0 0 / 0% 100%; box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: moHl var(--mo-dur, 1s) ease-out both; }
+.step-desc .mo-hl { background: linear-gradient(transparent 55%, #d9f99d 55%) no-repeat 0 0 / 0% 100%; box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: moHl var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
 @keyframes moHl { to { background-size: 100% 100%; } }
+.step-desc.mo-bounce { animation: moBounce var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
+@keyframes moBounce { 0% { opacity: 0; transform: translateY(28px); } 55% { opacity: 1; transform: translateY(-6px); } 80% { transform: translateY(2px); } 100% { transform: none; } }
+.step-desc.mo-pop { animation: moPop var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
+@keyframes moPop { 0% { opacity: 0; transform: scale(0.5); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: none; } }
+.step-desc.mo-loop { animation: moLoop var(--mo-dur, 1s) var(--mo-ease, ease-in-out) var(--mo-delay, 0s) infinite; }
+@keyframes moLoop { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
+.step-desc.mo-marquee { display: block; white-space: nowrap; overflow: hidden; animation: moMarquee var(--mo-dur, 1s) linear var(--mo-delay, 0s) infinite; }
+@keyframes moMarquee { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) { .step-desc, .step-desc .mo-ch { animation: none !important; } .step-desc.mo-caret::after { animation: none; } }
 .step-hint { margin: 18px 0 0; padding: 12px 14px; border-left: 4px solid var(--line-strong); background: #F6F6EA; font-size: 14px; color: var(--sub); }
 .step-hint b { color: var(--ink); margin-right: 6px; }
@@ -398,20 +406,36 @@ button { font: inherit; color: inherit; }
   // 설명 모션: 고른 모션을 적은 초만큼 보여 준다. 모션이 없거나 초가 없으면 글만 나온다
   var moTimer = null;
   var noMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var CSS_MOTION = { slide: 'mo-slide', slideLeft: 'mo-left', slideRight: 'mo-right', fade: 'mo-fade', zoom: 'mo-zoom', blur: 'mo-blur' };
+  var CSS_MOTION = { slide: 'mo-slide', slideLeft: 'mo-left', slideRight: 'mo-right', fade: 'mo-fade', zoom: 'mo-zoom', blur: 'mo-blur', bounce: 'mo-bounce', pop: 'mo-pop', loop: 'mo-loop', marquee: 'mo-marquee' };
+  var EASE = { 'in': 'ease-in', inout: 'ease-in-out', linear: 'linear', back: 'cubic-bezier(.34,1.56,.64,1)' };
+  var GLYPHS = '가나다라마바사아자차카타파하ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#*+=';
+  function stopMotion() { clearTimeout(moTimer); moTimer = null; }
   function playDesc(s) {
-    var el = $('sDesc'), text = s.desc || '', sec = parseFloat(s.motionSec);
-    clearTimeout(moTimer); moTimer = null;
+    var el = $('sDesc'), text = s.desc || '', sec = parseFloat(s.motionSec), delay = Math.max(0, parseFloat(s.motionDelay) || 0);
+    stopMotion();
     el.className = 'step-desc';
+    el.style.visibility = '';
     el.textContent = text;
     if (!s.motion || !(sec > 0) || noMotion || !text) return;
     el.style.setProperty('--mo-dur', sec + 's');
-    var chars = Array.from(text);
+    el.style.setProperty('--mo-delay', delay + 's');
+    el.style.setProperty('--mo-ease', EASE[s.motionEase] || 'ease-out');
     if (CSS_MOTION[s.motion]) {
       void el.offsetWidth;
       el.classList.add(CSS_MOTION[s.motion]);
-    } else if (s.motion === 'type') {
-      var k = 0, gap = Math.max(20, sec * 1000 / chars.length);
+      return;
+    }
+    // 글자·단어·숫자를 자바스크립트로 움직이는 모션. 딜레이가 있으면 그동안 글을 감춘다
+    var run = function () { jsMotion(el, s.motion, text, sec); };
+    if (delay > 0) {
+      el.style.visibility = 'hidden';
+      moTimer = setTimeout(function () { el.style.visibility = ''; run(); }, delay * 1000);
+    } else run();
+  }
+  function jsMotion(el, motion, text, sec) {
+    var total = sec * 1000, t0 = Date.now(), chars = Array.from(text);
+    if (motion === 'type') {
+      var k = 0, gap = Math.max(20, total / chars.length);
       el.textContent = '';
       el.classList.add('mo-caret');
       (function tick() {
@@ -420,7 +444,31 @@ button { font: inherit; color: inherit; }
         if (k < chars.length) moTimer = setTimeout(tick, gap);
         else el.classList.remove('mo-caret');
       })();
-    } else if (s.motion === 'split') {
+    } else if (motion === 'scramble') {
+      (function frame() {
+        var t = Date.now() - t0, out = '';
+        chars.forEach(function (c, j) {
+          out += (c === ' ' || t >= (j / chars.length) * total * 0.7) ? c : GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length));
+        });
+        el.textContent = out;
+        if (t < total) moTimer = setTimeout(frame, 45); else el.textContent = text;
+      })();
+    } else if (motion === 'countup') {
+      var parts = text.split(/(\d+(?:\.\d+)?)/);
+      if (parts.length < 3) { el.classList.add('mo-fade'); return; }
+      el.textContent = '';
+      var nums = [];
+      parts.forEach(function (p, j) {
+        if (j % 2) { var sp = document.createElement('span'); sp.textContent = '0'; nums.push({ el: sp, target: p }); el.appendChild(sp); }
+        else el.appendChild(document.createTextNode(p));
+      });
+      (function frame() {
+        var k2 = Math.min(1, (Date.now() - t0) / total), e = 1 - Math.pow(1 - k2, 3);
+        nums.forEach(function (nm) { nm.el.textContent = (parseFloat(nm.target) * e).toFixed((nm.target.split('.')[1] || '').length); });
+        if (k2 < 1) moTimer = setTimeout(frame, 30);
+        else nums.forEach(function (nm) { nm.el.textContent = nm.target; });
+      })();
+    } else if (motion === 'split') {
       el.textContent = '';
       chars.forEach(function (c, j) {
         var sp = document.createElement('span');
@@ -429,7 +477,20 @@ button { font: inherit; color: inherit; }
         sp.style.animationDelay = (j / chars.length * sec * 0.6) + 's';
         el.appendChild(sp);
       });
-    } else if (s.motion === 'sentence') {
+    } else if (motion === 'word') {
+      el.textContent = '';
+      var tokens = text.split(/(\s+)/).filter(function (w) { return w !== ''; });
+      var wordCount = tokens.filter(function (w) { return /\S/.test(w); }).length, idx = 0;
+      tokens.forEach(function (w) {
+        if (!/\S/.test(w)) { el.appendChild(document.createTextNode(w)); return; }
+        var sp = document.createElement('span');
+        sp.className = 'mo-ch';
+        sp.textContent = w;
+        sp.style.animationDelay = (idx / wordCount * sec * 0.6) + 's';
+        idx++;
+        el.appendChild(sp);
+      });
+    } else if (motion === 'sentence') {
       el.textContent = '';
       var sents = text.split(/(?<=[.!?。])\s+/).filter(Boolean);
       sents.forEach(function (t, j) {
@@ -439,7 +500,7 @@ button { font: inherit; color: inherit; }
         sp.style.animationDelay = (j / sents.length * sec * 0.7) + 's';
         el.appendChild(sp);
       });
-    } else if (s.motion === 'highlight') {
+    } else if (motion === 'highlight') {
       el.textContent = '';
       var hl = document.createElement('span');
       hl.className = 'mo-hl';
