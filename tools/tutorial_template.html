@@ -66,6 +66,19 @@ button { font: inherit; color: inherit; }
 @keyframes moBlink { 50% { opacity: 0; } }
 .step-desc .mo-ch { animation: moFade calc(var(--mo-dur, 1s) * 0.4) linear both; }
 @keyframes moFade { from { opacity: 0; } to { opacity: 1; } }
+.step-desc.mo-left { animation: moLeft var(--mo-dur, 1s) ease-out both; }
+@keyframes moLeft { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+.step-desc.mo-right { animation: moRight var(--mo-dur, 1s) ease-out both; }
+@keyframes moRight { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+.step-desc.mo-fade { animation: moFadeAll var(--mo-dur, 1s) ease-out both; }
+@keyframes moFadeAll { from { opacity: 0; } to { opacity: 1; } }
+.step-desc.mo-zoom { animation: moZoom var(--mo-dur, 1s) ease-out both; transform-origin: left center; }
+@keyframes moZoom { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+.step-desc.mo-blur { animation: moBlur var(--mo-dur, 1s) ease-out both; }
+@keyframes moBlur { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
+.step-desc .mo-sen { animation: moFade calc(var(--mo-dur, 1s) * 0.3) linear both; }
+.step-desc .mo-hl { background: linear-gradient(transparent 55%, #d9f99d 55%) no-repeat 0 0 / 0% 100%; box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: moHl var(--mo-dur, 1s) ease-out both; }
+@keyframes moHl { to { background-size: 100% 100%; } }
 @media (prefers-reduced-motion: reduce) { .step-desc, .step-desc .mo-ch { animation: none !important; } .step-desc.mo-caret::after { animation: none; } }
 .step-hint { margin: 18px 0 0; padding: 12px 14px; border-left: 4px solid var(--line-strong); background: #F6F6EA; font-size: 14px; color: var(--sub); }
 .step-hint b { color: var(--ink); margin-right: 6px; }
@@ -385,6 +398,7 @@ button { font: inherit; color: inherit; }
   // 설명 모션: 고른 모션을 적은 초만큼 보여 준다. 모션이 없거나 초가 없으면 글만 나온다
   var moTimer = null;
   var noMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var CSS_MOTION = { slide: 'mo-slide', slideLeft: 'mo-left', slideRight: 'mo-right', fade: 'mo-fade', zoom: 'mo-zoom', blur: 'mo-blur' };
   function playDesc(s) {
     var el = $('sDesc'), text = s.desc || '', sec = parseFloat(s.motionSec);
     clearTimeout(moTimer); moTimer = null;
@@ -393,9 +407,9 @@ button { font: inherit; color: inherit; }
     if (!s.motion || !(sec > 0) || noMotion || !text) return;
     el.style.setProperty('--mo-dur', sec + 's');
     var chars = Array.from(text);
-    if (s.motion === 'slide') {
+    if (CSS_MOTION[s.motion]) {
       void el.offsetWidth;
-      el.classList.add('mo-slide');
+      el.classList.add(CSS_MOTION[s.motion]);
     } else if (s.motion === 'type') {
       var k = 0, gap = Math.max(20, sec * 1000 / chars.length);
       el.textContent = '';
@@ -415,6 +429,22 @@ button { font: inherit; color: inherit; }
         sp.style.animationDelay = (j / chars.length * sec * 0.6) + 's';
         el.appendChild(sp);
       });
+    } else if (s.motion === 'sentence') {
+      el.textContent = '';
+      var sents = text.split(/(?<=[.!?。])\s+/).filter(Boolean);
+      sents.forEach(function (t, j) {
+        var sp = document.createElement('span');
+        sp.className = 'mo-sen';
+        sp.textContent = (j ? ' ' : '') + t;
+        sp.style.animationDelay = (j / sents.length * sec * 0.7) + 's';
+        el.appendChild(sp);
+      });
+    } else if (s.motion === 'highlight') {
+      el.textContent = '';
+      var hl = document.createElement('span');
+      hl.className = 'mo-hl';
+      hl.textContent = text;
+      el.appendChild(hl);
     }
   }
 
