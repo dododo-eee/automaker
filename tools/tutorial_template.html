@@ -367,7 +367,8 @@ button { font: inherit; color: inherit; }
 
   // startStep, paused: 생성기 미리보기에서만 쓴다
   var idx = Math.max(0, Math.min(n - 1, data.startStep || 0)), elapsed = 0, playing = !data.paused, ended = false, last = null;
-  if ('startStep' in data) document.querySelector('.player').scrollIntoView();
+  // 생성기 미리보기(iframe)에서 이 줄이 있으면 바깥 화면까지 밀려 올라가므로, iframe 안에서는 하지 않는다
+  if ('startStep' in data && window.parent === window) document.querySelector('.player').scrollIntoView();
   var $ = function (id) { return document.getElementById(id); };
   function pad(i) { return (i < 9 ? '0' : '') + (i + 1); }
   function dur(i) { return steps[i].duration > 0 ? steps[i].duration : DEFAULT_MS; }
