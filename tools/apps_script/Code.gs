@@ -2,16 +2,13 @@
  * 클릭.서울 자동 게시 (Google Apps Script)
  *
  * 시트(clickseoul-board)에 적힌 파일을 드라이브에서 읽어 개인정보를 검사한 뒤
- * GitHub 저장소(automaker)에 올리고 목록에 카드를 넣는다.
- *   - 튜토리얼(aistudy, salarystudy): 생성기가 만든 HTML을 그대로 올린다.
- *   - 자동화 프로그램(program): 업데이트 HTML의 program-data를 읽어 페이지를 새로 만든다.
+ * GitHub 저장소(automaker)에 올리고 목록을 갱신한다.
+ *   - 튜토리얼(aistudy, salarystudy): 생성기가 만든 HTML을 그대로 올리고 목록에 카드를 넣는다.
+ *   - 자동화 프로그램(program): 업데이트 HTML의 program-data를 읽어 program/이름.html을 만들고,
+ *     program/programs.json에 등록한 뒤 program.html의 목록을 큰 제목 칸 형식으로 다시 만든다.
  *
  * 시트 열:  A 게시할 곳(aistudy | salarystudy | program)  B 파일 링크  C 상태  D 게시일  E 메모
  * 상태:     대기 → (게시됨 | 오류)
- *
- * 게시 방법 두 가지:
- *   1) 메뉴 「대기 항목 게시하기」를 누른다 (사람이 확인하고 누름)
- *   2) 메뉴 「자동 게시 켜기」를 한 번 누르면 10분마다 「대기」 줄을 자동으로 게시한다
  *
  * 토큰은 이 파일에 적지 않는다. 프로젝트 설정 > 스크립트 속성의 GITHUB_TOKEN에서만 읽는다.
  */
@@ -22,13 +19,17 @@ var CONFIG = {
   BRANCH: 'main',
   SECTIONS: { aistudy: 'AI 스터디', salarystudy: '급여 스터디', program: '자동화 프로그램' },
   MAX_BYTES: 2 * 1024 * 1024,          // 한 파일 최대 2MB
-  AUTO_MINUTES: 10,                    // 자동 게시 주기 (분)
+  AUTO_MINUTES: 10,                    // 자동 게시 주기 (분) — 메뉴에서 켠 경우에만 동작
+  PROGRAM_LIST: 'program/programs.json',
+  PROGRAM_PAGE: 'program.html',
+  DEFAULT_GROUP: '자동화 프로그램',
   // 생성기의 예시 문구에 들어 있는 가짜 번호는 검사에서 제외한다
   PII_ALLOW: ['010-0000-0000', '010-1234-5678', 'doddoleeee@gmail.com']
 };
 
 var COL = { PLACE: 1, LINK: 2, STATUS: 3, DATE: 4, MEMO: 5 };
 var AUTO_FN = 'publishAuto';
+var LIST_START = '<!-- AUTO_LIST_START -->', LIST_END = '<!-- AUTO_LIST_END -->';
 var PROGRAM_CSS = [
   ':root{--lemon:#FFFA85;--paper:#FFFEF9;--ink:#191A12;--sub:#52523C;--outer:#E9E9DB;--line:#C9C9B5;--line-strong:#9D9D6E;--lime:#D7F56B;--serif:"KoPub Batang","Noto Serif KR","바탕",serif;--sans:"Apple SD Gothic Neo","Noto Sans KR","맑은 고딕",system-ui,sans-serif}',
   '*{box-sizing:border-box}',
@@ -83,7 +84,7 @@ function checkToken() {
   }
 }
 
-/* ───────── 자동 게시 (시간 트리거) ───────── */
+/* ───────── 자동 게시 (시간 트리거, 메뉴에서 켠 경우에만) ───────── */
 
 function autoOnMenu_() {
   autoOn_();
@@ -183,16 +184,36 @@ function publishRow_(sheet, row) {
 
   var id = name.replace(/\.html$/, '');
   var pagePath = place + '/' + name;
-  var isProgram = info.kind === 'program';
-  var page = isProgram ? buildProgramPage_(info) : html;
-  putFile_(pagePath, page, (isProgram ? '프로그램 페이지: ' : '튜토리얼 추가: ') + info.title);
 
-  var listPath = place + '.html';
-  var cur = getFile_(listPath);
-  var next = upsertCard_(cur.text, id, buildCard_(id, place, info));
-  putFile_(listPath, next, '목록에 카드 추가: ' + info.title, cur.sha);
+  if (info.kind === 'program') {
+    putFile_(pagePath, buildProgramPage_(info), '프로그램 페이지: ' + info.title);
+    publishProgramList_(info, id);
+  } else {
+    putFile_(pagePath, html, '튜토리얼 추가: ' + info.title);
+    var listPath = place + '.html';
+    var cur = getFile_(listPath);
+    var next = upsertCard_(cur.text, id, buildCard_(id, place, info));
+    putFile_(listPath, next, '목록에 카드 추가: ' + info.title, cur.sha);
+  }
 
   return 'https://click.seoul.kr/' + pagePath;
+}
+
+/** 프로그램을 목록 파일에 등록(같은 id면 바꿈)하고 program.html을 다시 만든다. */
+function publishProgramList_(info, id) {
+  var reg = readRegistry_();
+  var entry = {
+    id: id, group: info.group, title: info.title, summary: info.summary,
+    description: info.description, download: info.download
+  };
+  var idx = -1;
+  reg.items.forEach(function (it, i) { if (it.id === id) idx = i; });
+  if (idx >= 0) reg.items[idx] = entry; else reg.items.push(entry);
+
+  var msg = '프로그램 목록 갱신: ' + info.title;
+  putFile_(CONFIG.PROGRAM_LIST, JSON.stringify({ items: reg.items }, null, 2) + '\n', msg, reg.sha);
+  var cur = getFile_(CONFIG.PROGRAM_PAGE);
+  putFile_(CONFIG.PROGRAM_PAGE, replaceRegion_(cur.text, buildAutoRegion_(reg.items)), msg, cur.sha);
 }
 
 /* ───────── 순수 함수 (시험하기 쉽게 분리) ───────── */
@@ -219,22 +240,26 @@ function parseTutorial_(html) {
   if (!CONFIG.SECTIONS[d.section] || d.section === 'program') throw new Error('파일 안의 구분 값이 올바르지 않습니다.');
   return {
     kind: 'tutorial', section: d.section, category: String(d.category || ''), title: String(d.title), summary: String(d.summary || ''),
-    version: '', updated: '', download: '', features: [], notes: ''
+    version: '', updated: '', download: '', features: [], notes: '', description: '', group: ''
   };
 }
 
-/** 프로그램 업데이트 HTML의 데이터. 예: {"section":"program","title":"...","summary":"...","version":"1.2","updated":"2026-12-18","download":"https://...","features":["..."],"notes":"..."} */
+/** 프로그램 업데이트 HTML의 데이터.
+ * 예: {"section":"program","group":"자료를 서식으로","title":"데이터 쏙","summary":"한 줄 설명","description":"자세한 설명",
+ *      "version":"1.2","updated":"2026-12-18","download":"https://...","features":["..."],"notes":"..."} */
 function parseProgram_(json) {
   var d;
   try { d = JSON.parse(json); } catch (e) { throw new Error('프로그램 데이터를 읽지 못했습니다. 쉼표와 따옴표를 확인하세요.'); }
   if (d.section !== 'program') throw new Error('프로그램 파일의 section 값은 "program"이어야 합니다.');
-  if (!d.title || !d.summary) throw new Error('제목(title)과 한 줄 설명(summary)을 적어 주세요.');
+  if (!d.title || !d.summary) throw new Error('프로그램 이름(title)과 한 줄 설명(summary)을 적어 주세요.');
   var updated = String(d.updated || '').trim();
   if (updated && !/^\d{4}-\d{2}-\d{2}$/.test(updated)) throw new Error('업데이트 날짜(updated)는 2026-12-18 형식이어야 합니다.');
   var dl = String(d.download || '').trim();
   if (dl && !/^https:\/\/[^\s"'<>]+$/.test(dl)) throw new Error('내려받기 주소(download)는 https://로 시작해야 합니다.');
+  var group = String(d.group || '').trim() || CONFIG.DEFAULT_GROUP;
   return {
-    kind: 'program', section: 'program', category: String(d.category || ''), title: String(d.title), summary: String(d.summary),
+    kind: 'program', section: 'program', group: group, category: group,
+    title: String(d.title), summary: String(d.summary), description: String(d.description || ''),
     version: String(d.version || ''), updated: updated, download: dl,
     features: Array.isArray(d.features) ? d.features.map(String) : [],
     notes: String(d.notes || '')
@@ -266,7 +291,7 @@ function esc_(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/** 프로그램 페이지(program/이름.html)를 데이터로 만든다. */
+/** 프로그램 상세 페이지(program/이름.html)를 데이터로 만든다. */
 function buildProgramPage_(info) {
   var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
   var date = info.updated || today;
@@ -275,6 +300,9 @@ function buildProgramPage_(info) {
     : '';
   var notes = info.notes
     ? '    <h2>안내</h2>\n    <p class="note">' + esc_(info.notes).replace(/\n/g, '<br>') + '</p>\n'
+    : '';
+  var desc = info.description
+    ? '    <p class="lead">' + esc_(info.description).replace(/\n/g, '<br>') + '</p>\n'
     : '';
   var btn = info.download
     ? '<a class="btn" href="' + esc_(info.download) + '" rel="noopener">내려받기</a>'
@@ -286,39 +314,69 @@ function buildProgramPage_(info) {
     '  <header class="site-header">\n    <a class="brand" href="../index.html">클릭.서울</a>\n    <nav class="site-nav" aria-label="주요 메뉴">\n' +
     '      <a href="../index.html">홈</a>\n      <a href="../program.html" aria-current="page">자동화 프로그램</a>\n' +
     '      <a href="../aistudy.html">AI 스터디</a>\n      <a href="../salarystudy.html">급여 스터디</a>\n    </nav>\n  </header>\n' +
-    '  <main class="box">\n    <p class="eyebrow">' + esc_(info.category || '자동화 프로그램') + '</p>\n' +
-    '    <h1>' + esc_(info.title) + '</h1>\n    <p class="lead">' + esc_(info.summary) + '</p>\n' +
+    '  <main class="box">\n    <p class="eyebrow">' + esc_(info.group) + '</p>\n' +
+    '    <h1>' + esc_(info.title) + '</h1>\n    <p class="lead">' + esc_(info.summary) + '</p>\n' + desc +
     '    <dl class="meta">' + version + '<div><dt>업데이트</dt><dd>' + esc_(date) + '</dd></div></dl>\n' +
     feats + notes + '    ' + btn + '\n' +
     '    <p><a class="back" href="../program.html">← 자동화 프로그램 목록</a></p>\n  </main>\n' +
     '  <footer class="site-footer"><p class="copyright">Copyright © 2026 도똘이. All rights reserved.</p></footer>\n</div>\n</body>\n</html>\n';
 }
 
+/** 튜토리얼 목록용 카드 (aistudy.html, salarystudy.html) */
 function buildCard_(id, place, info) {
   var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
   var date = info.updated || today;
-  var cls = info.kind === 'program' ? 'item program-card' : 'item tutorial-card';
-  var ver = info.version ? '  <p class="item-state">버전 ' + esc_(info.version) + '</p>\n' : '';
-  return '<article class="' + cls + '" data-category="' + esc_(info.category) + '" data-id="' + esc_(id) + '">\n' +
+  return '<article class="item tutorial-card" data-category="' + esc_(info.category) + '" data-id="' + esc_(id) + '">\n' +
     '  <p class="item-label"><span class="badge">' + esc_(info.category || '안내') + '</span><time datetime="' + date + '">' + date + '</time></p>\n' +
     '  <h3 class="item-sub"><a href="' + place + '/' + esc_(id) + '.html">' + esc_(info.title) + '</a></h3>\n' +
     '  <p class="item-desc">' + esc_(info.summary) + '</p>\n' +
-    ver +
     '</article>\n';
 }
 
-/** 같은 data-id 카드가 있으면 바꾸고, 없으면 목록 맨 위에 넣는다. */
+/** 튜토리얼 목록: 같은 data-id 카드가 있으면 바꾸고, 없으면 목록 맨 위에 넣는다. */
 function upsertCard_(listHtml, id, card) {
-  var start = '<!-- AUTO_LIST_START -->', end = '<!-- AUTO_LIST_END -->';
-  var a = listHtml.indexOf(start), b = listHtml.indexOf(end);
+  var a = listHtml.indexOf(LIST_START), b = listHtml.indexOf(LIST_END);
   if (a < 0 || b < 0 || b < a) throw new Error('목록 페이지에서 카드 자리 표시를 찾지 못했습니다.');
-  var head = listHtml.slice(0, a + start.length);
-  var body = listHtml.slice(a + start.length, b);
+  var head = listHtml.slice(0, a + LIST_START.length);
+  var body = listHtml.slice(a + LIST_START.length, b);
   var tail = listHtml.slice(b);
   var re = new RegExp('<article class="item[^"]*"[^>]*data-id="' + id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[\\s\\S]*?</article>\\n?');
   if (re.test(body)) body = body.replace(re, card);
   else body = '\n' + card + body.replace(/^\n+/, '');
   return head + body + tail;
+}
+
+/** 프로그램 목록: 자리 표시 사이를 통째로 다시 쓴다. */
+function replaceRegion_(pageHtml, inner) {
+  var a = pageHtml.indexOf(LIST_START), b = pageHtml.indexOf(LIST_END);
+  if (a < 0 || b < 0 || b < a) throw new Error('목록 페이지에서 자리 표시(AUTO_LIST)를 찾지 못했습니다.');
+  return pageHtml.slice(0, a + LIST_START.length) + '\n' + inner + pageHtml.slice(b);
+}
+
+/** 등록된 프로그램을 큰 제목(group)별 칸으로 묶어 HTML을 만든다. 등록 순서를 따른다. */
+function buildAutoRegion_(items) {
+  var groups = [], byGroup = {};
+  items.forEach(function (it) {
+    var g = it.group || CONFIG.DEFAULT_GROUP;
+    if (!byGroup[g]) { byGroup[g] = []; groups.push(g); }
+    byGroup[g].push(it);
+  });
+  return groups.map(function (g) {
+    var body = byGroup[g].map(function (it) {
+      var id = esc_(it.id);
+      var dl = it.download
+        ? '      <a class="item-more" href="' + esc_(it.download) + '" rel="noopener">내려받기</a>\n'
+        : '      <span class="item-state">내려받기 준비 중</span>\n';
+      return '    <article class="item" data-id="' + id + '">\n' +
+        '      <p class="item-label">' + esc_(it.title) + '</p>\n' +
+        '      <h3 class="item-sub">' + esc_(it.summary) + '</h3>\n' +
+        (it.description ? '      <p class="item-desc">' + esc_(it.description) + '</p>\n' : '') +
+        '      <a class="item-more" href="program/' + id + '.html">자세히 보기</a>\n' + dl +
+        '    </article>\n';
+    }).join('');
+    return '  <section class="box">\n    <h2 class="box-title">' + esc_(g) + '</h2>\n    <div class="cols" style="--n:1">\n' +
+      body + '    </div>\n  </section>\n';
+  }).join('');
 }
 
 /* ───────── GitHub ───────── */
@@ -362,6 +420,16 @@ function getFile_(path) {
   return { text: text, sha: r.sha };
 }
 
+/** 프로그램 목록 파일을 읽는다. 없으면 빈 목록이다. */
+function readRegistry_() {
+  var r = gh_('get', contentsPath_(CONFIG.PROGRAM_LIST) + '?ref=' + CONFIG.BRANCH);
+  if (!r) return { sha: null, items: [] };
+  var text = Utilities.newBlob(Utilities.base64Decode(r.content.replace(/\n/g, ''))).getDataAsString('UTF-8');
+  var d;
+  try { d = JSON.parse(text); } catch (e) { throw new Error('프로그램 목록 파일을 읽지 못했습니다.'); }
+  return { sha: r.sha, items: Array.isArray(d.items) ? d.items : [] };
+}
+
 /** 파일을 만들거나(sha 없음, 같은 이름이 있으면 그 파일을 덮어씀) 바꾼다. */
 function putFile_(path, text, message, sha) {
   if (!sha) {
@@ -380,7 +448,7 @@ function putFile_(path, text, message, sha) {
 /* ───────── 웹앱: HTML을 드라이브에 올리고 시트에 「대기」 줄을 넣는다 ─────────
  * 배포: 배포 > 새 배포 > 유형 "웹 앱" > 실행 사용자 "나" > 액세스 "모든 사용자"
  * 보안: 암호(UPLOAD_KEY)가 맞아야만 동작한다. 암호는 스크립트 속성에만 둔다.
- * 스크립트 속성: UPLOAD_KEY, FOLDER_ID(드라이브 clickseoul-tutorial 폴더 ID), SHEET_ID(시트 ID), GITHUB_TOKEN
+ * 스크립트 속성: UPLOAD_KEY, FOLDER_ID(드라이브 폴더 ID), SHEET_ID(시트 ID), GITHUB_TOKEN
  * 같은 이름의 파일을 다시 올리면 내용을 바꾸고, 시트 줄을 「대기」로 돌려놓는다 (그래서 다시 게시된다).
  */
 function doPost(e) {
