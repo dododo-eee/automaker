@@ -108,7 +108,8 @@ button { font: inherit; color: inherit; }
 .screen-body { position: relative; padding: 18px; min-height: 320px; font-size: 14px; }
 .screen-body img { display: block; width: 100%; height: auto; }
 .screen-body.has-img { padding: 0; min-height: 0; }
-.screen-body iframe.scene { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; background: #fff; }
+.scene-fit { position: relative; width: 100%; overflow: hidden; }
+.scene-fit iframe { position: absolute; left: 0; top: 0; width: 960px; height: 540px; border: 0; background: #fff; transform-origin: 0 0; }
 .shot { position: relative; }
 .shot .mark { position: absolute; outline-offset: 0; }
 .shot .mark.label-in::after { top: 4px; right: 4px; }
@@ -537,6 +538,16 @@ button { font: inherit; color: inherit; }
     target.classList.add(PIC_CLASS[s.picMotion]);
   }
 
+  // 장면 HTML은 960×540 기준으로 만들어졌으므로, 화면 칸 너비에 맞춰 줄이거나 키운다
+  function fitScenes() {
+    document.querySelectorAll('.scene-fit').forEach(function (box) {
+      var k = box.clientWidth / 960, fr = box.firstElementChild;
+      fr.style.transform = 'scale(' + k + ')';
+      box.style.height = (540 * k) + 'px';
+    });
+  }
+  window.addEventListener('resize', fitScenes);
+
   function render() {
     var s = steps[idx];
     $('sNo').textContent = pad(idx);
@@ -569,10 +580,14 @@ button { font: inherit; color: inherit; }
     } else if (s.scene) {
       // 장면 HTML: AI가 만든 움직이는 화면을 샌드박스 안에서 그대로 보여 준다 (바깥 주소 없이 동작)
       scr.innerHTML = '';
+      var fit = document.createElement('div');
+      fit.className = 'scene-fit';
       var fr = document.createElement('iframe');
       fr.className = 'scene'; fr.setAttribute('sandbox', 'allow-scripts'); fr.title = s.title;
       fr.srcdoc = s.scene;
-      scr.appendChild(fr);
+      fit.appendChild(fr);
+      scr.appendChild(fit);
+      fitScenes();
     } else {
       scr.innerHTML = s.mock || '';
     }
