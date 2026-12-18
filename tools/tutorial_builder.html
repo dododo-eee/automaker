@@ -734,7 +734,7 @@ var Auto = (function () {
     return { id: o.id || uid(), title: o.title || '', desc: o.desc || '', hint: o.hint || '', screenTitle: o.screenTitle || '', sec: o.sec || 6,
       kind: o.kind || 'auto', path: o.path || '', buttons: o.buttons || '', inputs: o.inputs || '', selects: o.selects || '',
       target: o.target || '', label: o.label || '', points: o.points || '', image: o.image || '', marks: o.marks || [],
-      motion: o.motion || '', motionSec: o.motionSec || '', motionDelay: o.motionDelay || '', motionEase: o.motionEase || '', prompt: o.prompt || '' };
+      motion: o.motion || '', motionSec: o.motionSec || '', motionDelay: o.motionDelay || '', motionEase: o.motionEase || '', prompt: o.prompt || '', picture: o.picture || '' };
   }
   function emptyState() {
     return { made: false, src: '', section: 'aistudy', category: '', title: '', summary: '', fileDate: today(), slug: '',
@@ -970,6 +970,7 @@ var Auto = (function () {
     var pts = String(s.points || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 8);
     return [
       '업무 화면 한 장만 그려 주세요. 가로 16:9, 단순한 평면 일러스트, 학습용 그림입니다.',
+      s.picture && s.picture.trim() ? '그림에 담을 내용: ' + s.picture.trim() : '',
       '색: 크림색 배경, 진한 청록색 선과 글자, 연두색 강조(#d9f99d), 연노랑 단추(#f4e1a8).',
       '이 화면의 목적: ' + (s.title.trim() || '-'),
       p.length ? '메뉴: ' + p.join(' > ') : '',
@@ -985,14 +986,21 @@ var Auto = (function () {
   }
   function aiDetail(box, s, i) {
     box.innerHTML =
+      '<div class="field"><label>그림에 담을 내용</label><textarea data-ak="picture" rows="3" placeholder="예: 기안 버튼을 누르면 입력 화면이 열리는 모습">' + esc(s.picture) + '</textarea></div>' +
       '<div class="field"><label>GPT에 줄 지시문 (이 단계 화면 한 장)</label><textarea data-ak="prompt" rows="9"></textarea></div>' +
       '<div class="ai-row"><button type="button" class="btn small" data-act="copy">지시문 복사</button>' +
       '<button type="button" class="btn small" data-act="reset">자동으로 되돌리기</button></div>' +
       '<p class="ai-hint">ChatGPT에 붙여 넣어 그림을 만든 뒤, 아래 「이미지 넣기」로 넣으세요. 그림 속 한글이 깨지면 글자 없이 다시 요청하세요. 지시문을 고치면 고친 글을 씁니다. 단계 내용을 바꾸면 자동 지시문이 새로 만들어집니다.</p>' +
       '<div class="ai-shot"></div>';
-    var ta = box.querySelector('textarea');
+    var ta = box.querySelector('[data-ak="prompt"]');
     ta.value = aiPrompt(s);
     ta.addEventListener('input', function () { s.prompt = ta.value; changed(); });
+    var pic = box.querySelector('[data-ak="picture"]');
+    pic.addEventListener('input', function () {
+      s.picture = pic.value;
+      if (!s.prompt) ta.value = aiPrompt(s);
+      changed();
+    });
     box.querySelector('[data-act="copy"]').addEventListener('click', function () {
       var text = ta.value;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1199,7 +1207,7 @@ var Auto = (function () {
       out.push([p + '제목', s.title], [p + '설명', s.desc], [p + '도움말', s.hint], [p + '화면 이름', s.screenTitle], [p + '요점', s.points]);
       if (s.kind === 'auto') out.push([p + '메뉴 경로', s.path], [p + '단추', s.buttons], [p + '입력칸', s.inputs], [p + '선택 항목', s.selects], [p + '번호표', s.label]);
       if (s.kind === 'image') s.marks.forEach(function (m, k) { out.push([p + '번호표 ' + (k + 1), m.label]); });
-      if (s.kind === 'ai') out.push([p + 'GPT 지시문', aiPrompt(s)]);
+      if (s.kind === 'ai') out.push([p + 'GPT 지시문', aiPrompt(s)], [p + '그림에 담을 내용', s.picture]);
     });
     state.notes.forEach(function (t, i) { out.push(['비고 ' + (i + 1), t]); });
     return out;
@@ -1357,6 +1365,7 @@ var Auto = (function () {
     'step:화면 그림': '자동 화면: 아래 칸으로 그림을 만듭니다. 캡처 이미지: 마스킹한 캡처와 표시를 넣습니다. GPT 그림: 이 화면 한 장만 그리는 지시문을 만들어 ChatGPT에 붙여 넣고, 받은 그림을 넣습니다. 없음: 글만 나옵니다.',
     'step:설명 모션': '설명 글이 나타나는 방식입니다. 없음 외에 17가지가 있습니다. 예: 슬라이드, 타자기, 글자 나누기, 스크램블, 카운트 업. 루프와 마퀴는 계속 반복합니다.',
     'step:딜레이': '모션이 시작하기 전에 기다리는 시간(초)입니다. 비우면 바로 시작합니다. 기다리는 동안 글은 보이지 않습니다.',
+    'step:그림에 담을 내용': '그림에 무엇이 나와야 하는지 적습니다. 예: 기안 버튼을 누르면 입력 화면이 열리는 모습. 적은 내용이 지시문 맨 앞에 들어갑니다. 실제 사람이나 기관 로고는 적지 않습니다.',
     'step:이징': '움직이는 속도의 변화입니다. 기본은 처음 빠르고 끝이 부드럽습니다. 일정하게, 천천히 시작, 살짝 튕김 등에서 고릅니다.',
     'step:애니메이션': '모션이 끝나는 데 걸리는 시간(초)입니다. 예: 1.5. 모션을 골랐다면 꼭 적습니다. 표시 시간보다 길면 중간에 다음 화면으로 넘어갑니다.',
     'step:메뉴 경로': '업무관리 > 문서 > 기안처럼 씁니다. 화면 위쪽 메뉴로 나옵니다.',
