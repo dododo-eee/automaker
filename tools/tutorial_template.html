@@ -59,6 +59,14 @@ button { font: inherit; color: inherit; }
 .step-total { color: var(--sub); font-weight: 700; font-size: 15px; }
 .step-title { font-family: var(--serif); font-weight: 800; font-size: clamp(26px, 2.8vw, 34px); line-height: 1.25; margin: 8px 0 12px; }
 .step-desc { font-size: 16px; color: var(--ink); margin: 0; }
+/* 설명 모션: 생성기에서 고른 모션과 초(motionSec)로 움직인다 */
+.step-desc.mo-slide { animation: moSlide var(--mo-dur, 1s) ease-out both; }
+@keyframes moSlide { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.step-desc.mo-caret::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: currentColor; animation: moBlink 0.9s steps(1) infinite; }
+@keyframes moBlink { 50% { opacity: 0; } }
+.step-desc .mo-ch { animation: moFade calc(var(--mo-dur, 1s) * 0.4) linear both; }
+@keyframes moFade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .step-desc, .step-desc .mo-ch { animation: none !important; } .step-desc.mo-caret::after { animation: none; } }
 .step-hint { margin: 18px 0 0; padding: 12px 14px; border-left: 4px solid var(--line-strong); background: #F6F6EA; font-size: 14px; color: var(--sub); }
 .step-hint b { color: var(--ink); margin-right: 6px; }
 
@@ -374,12 +382,48 @@ button { font: inherit; color: inherit; }
     $('dots').appendChild(d); dots.push(d);
   });
 
+  // 설명 모션: 고른 모션을 적은 초만큼 보여 준다. 모션이 없거나 초가 없으면 글만 나온다
+  var moTimer = null;
+  var noMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function playDesc(s) {
+    var el = $('sDesc'), text = s.desc || '', sec = parseFloat(s.motionSec);
+    clearTimeout(moTimer); moTimer = null;
+    el.className = 'step-desc';
+    el.textContent = text;
+    if (!s.motion || !(sec > 0) || noMotion || !text) return;
+    el.style.setProperty('--mo-dur', sec + 's');
+    var chars = Array.from(text);
+    if (s.motion === 'slide') {
+      void el.offsetWidth;
+      el.classList.add('mo-slide');
+    } else if (s.motion === 'type') {
+      var k = 0, gap = Math.max(20, sec * 1000 / chars.length);
+      el.textContent = '';
+      el.classList.add('mo-caret');
+      (function tick() {
+        k++;
+        el.textContent = chars.slice(0, k).join('');
+        if (k < chars.length) moTimer = setTimeout(tick, gap);
+        else el.classList.remove('mo-caret');
+      })();
+    } else if (s.motion === 'split') {
+      el.textContent = '';
+      chars.forEach(function (c, j) {
+        var sp = document.createElement('span');
+        sp.className = 'mo-ch';
+        sp.textContent = c;
+        sp.style.animationDelay = (j / chars.length * sec * 0.6) + 's';
+        el.appendChild(sp);
+      });
+    }
+  }
+
   function render() {
     var s = steps[idx];
     $('sNo').textContent = pad(idx);
     $('sTotal').textContent = '/ ' + pad(n - 1);
     $('sTitle').textContent = s.title;
-    $('sDesc').textContent = s.desc || '';
+    playDesc(s);
     $('sHint').hidden = !s.hint;
     $('sHint').lastChild.textContent = s.hint || '';
     $('sScreenTitle').textContent = s.screenTitle || '';
