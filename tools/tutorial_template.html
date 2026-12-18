@@ -87,6 +87,15 @@ button { font: inherit; color: inherit; }
 @keyframes moLoop { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
 .step-desc.mo-marquee { display: block; white-space: nowrap; overflow: hidden; animation: moMarquee var(--mo-dur, 1s) linear var(--mo-delay, 0s) infinite; }
 @keyframes moMarquee { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+.pic-fade { animation: moFadeAll var(--pic-dur, 1s) ease-out both; }
+.pic-up { animation: moSlide var(--pic-dur, 1s) ease-out both; }
+.pic-left { animation: moLeft var(--pic-dur, 1s) ease-out both; }
+.pic-right { animation: moRight var(--pic-dur, 1s) ease-out both; }
+.pic-zoom { animation: moZoom var(--pic-dur, 1s) ease-out both; }
+.pic-blur { animation: moBlur var(--pic-dur, 1s) ease-out both; }
+.pic-bounce { animation: moBounce var(--pic-dur, 1s) ease-out both; }
+.pic-pop { animation: moPop var(--pic-dur, 1s) ease-out both; }
+.pic-loop { animation: moLoop var(--pic-dur, 1s) ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .step-desc, .step-desc .mo-ch { animation: none !important; } .step-desc.mo-caret::after { animation: none; } }
 .step-hint { margin: 18px 0 0; padding: 12px 14px; border-left: 4px solid var(--line-strong); background: #F6F6EA; font-size: 14px; color: var(--sub); }
 .step-hint b { color: var(--ink); margin-right: 6px; }
@@ -509,6 +518,23 @@ button { font: inherit; color: inherit; }
     }
   }
 
+  // 그림 모션: 화면 그림(캡처·GPT 그림·자동 화면)에 고른 모션을 적은 초만큼 준다
+  var PIC_CLASS = { fade: 'pic-fade', up: 'pic-up', left: 'pic-left', right: 'pic-right', zoom: 'pic-zoom', blur: 'pic-blur', bounce: 'pic-bounce', pop: 'pic-pop', loop: 'pic-loop' };
+  function playPicture(s) {
+    var target = $('sScreen').firstElementChild;
+    var sec = parseFloat(s.picMotionSec);
+    if (!target || !s.picMotion || !(sec > 0) || noMotion) return;
+    target.style.setProperty('--pic-dur', sec + 's');
+    if (s.picMotion === 'marks') {
+      var marks = target.querySelectorAll('.hl');
+      marks.forEach(function (m, j) { m.style.animation = 'moFadeAll ' + sec + 's linear ' + (j / marks.length * sec) + 's both'; });
+      return;
+    }
+    if (!PIC_CLASS[s.picMotion]) return;
+    void target.offsetWidth;
+    target.classList.add(PIC_CLASS[s.picMotion]);
+  }
+
   function render() {
     var s = steps[idx];
     $('sNo').textContent = pad(idx);
@@ -542,6 +568,7 @@ button { font: inherit; color: inherit; }
       scr.innerHTML = s.mock || '';
     }
     scr.classList.remove('fade'); void scr.offsetWidth; scr.classList.add('fade');
+    playPicture(s);
     dots.forEach(function (d, i) {
       d.classList.toggle('done', i < idx);
       if (i === idx) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
