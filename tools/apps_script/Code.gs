@@ -236,7 +236,7 @@ function parseTutorial_(html) {
   if (!m) throw new Error('튜토리얼 데이터를 찾지 못했습니다. 생성기에서 내려받은 파일인지 확인하세요.');
   var d;
   try { d = JSON.parse(m[1]); } catch (e) { throw new Error('튜토리얼 데이터를 읽지 못했습니다.'); }
-  if (!d.title || !d.steps || !d.steps.length) throw new Error('제목이나 단계가 비어 있습니다.');
+  if (!d.title) throw new Error('제목이 비어 있습니다.');
   if (!CONFIG.SECTIONS[d.section] || d.section === 'program') throw new Error('파일 안의 구분 값이 올바르지 않습니다.');
   return {
     kind: 'tutorial', section: d.section, category: String(d.category || ''), title: String(d.title), summary: String(d.summary || ''),
