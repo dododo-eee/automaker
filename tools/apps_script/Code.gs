@@ -305,20 +305,17 @@ function parseImage_(v) {
   throw new Error('목업 이미지는 https 주소이거나 선택한 이미지 파일이어야 합니다.');
 }
 
-var DL_ICON = '<span class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span>';
+var DL_ICON = '';
 var EXTRA_CSS = [
   '.page{max-width:1040px}',
-  '.head-full{}',
-  '.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start;margin-top:8px}',
+  '.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}',
   '.side>h2:first-child{margin-top:0}',
   '.mock{margin:0;border:1px solid var(--line-strong);border-radius:8px;background:#fff;overflow:hidden;aspect-ratio:4/3}',
   '.mock img{width:100%;height:100%;object-fit:cover;display:block}',
   '.mock-empty{display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:14px;background:repeating-linear-gradient(45deg,#fff 0 10px,#F6F6EA 10px 20px)}',
   '.item-more{display:inline-flex;align-items:center;margin-right:20px;vertical-align:middle}',
-  '.dl{display:inline-flex;align-items:center;gap:8px}',
-  '.dl-ico{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.6px solid currentColor;flex:none;transition:background .15s,border-color .15s,color .15s}',
-  '.dl-ico svg{width:14px;height:14px}',
-  '.dl:hover .dl-ico,.dl:focus-visible .dl-ico{background:#D9F99D;border-color:#376962;color:#171717}',
+  '.btn.dl{transition:background .15s,color .15s}',
+  '.btn.dl:hover,.btn.dl:focus-visible{background:#D9F99D;color:#171717}',
   '@media (max-width:760px){.split{grid-template-columns:1fr}.page{max-width:880px}}'
 ].join('\n');
 var DL_JS = [
@@ -348,7 +345,7 @@ function buildProgramPage_(info) {
     ? '    <p class="lead">' + esc_(info.description).replace(/\n/g, '<br>') + '</p>\n'
     : '';
   var btn = info.download
-    ? '<a class="btn dl" href="' + esc_(info.download) + '" data-dl="1" rel="noopener">' + DL_ICON + '내려받기</a>'
+    ? '<a class="btn dl" href="' + esc_(info.download) + '" data-dl="1" rel="noopener">내려받기</a>'
     : '<p class="muted">내려받기 준비 중입니다.</p>';
   var version = info.version ? '<div><dt>버전</dt><dd>' + esc_(info.version) + '</dd></div>' : '';
   var fig = info.image
@@ -363,10 +360,11 @@ function buildProgramPage_(info) {
     '  <main class="box">\n' +
     '    <div class="head-full">\n' +
     '    <p class="eyebrow">' + esc_(info.group) + '</p>\n' +
-    '    <h1>' + esc_(info.title) + '</h1>\n    <p class="lead">' + esc_(info.summary) + '</p>\n' + desc +
+    '    <h1>' + esc_(info.title) + '</h1>\n    <p class="lead">' + esc_(info.summary) + '</p>\n' +
+    '    </div>\n' +
+    '    <div class="split">\n    <div class="side">\n' + desc +
     '    <dl class="meta">' + version + '<div><dt>업데이트</dt><dd>' + esc_(date) + '</dd></div></dl>\n' +
-    feats + '    </div>\n' +
-    '    <div class="split">\n    <div class="side">\n' + notes + '    ' + btn + '\n' +
+    feats + notes + '    ' + btn + '\n' +
     '    <p><a class="back" href="../program.html">← 자동화 프로그램 목록</a></p>\n    </div>\n    ' + fig + '\n    </div>\n  </main>\n' +
     '  <footer class="site-footer"><p class="copyright">Copyright © 2026 도똘이. All rights reserved.</p></footer>\n</div>\n' +
     '<script>\n' + DL_JS + '\n</script>\n</body>\n</html>\n';
@@ -408,7 +406,7 @@ function buildAutoRegion_(items) {
   var body = items.map(function (it) {
     var id = esc_(it.id);
     var dl = it.download
-      ? '<a class="item-more dl" href="' + esc_(it.download) + '" data-dl="1" rel="noopener">' + DL_ICON + '내려받기</a>'
+      ? '<a class="item-more dl" href="' + esc_(it.download) + '" data-dl="1" rel="noopener">내려받기</a>'
       : '<span class="item-state">내려받기 준비 중</span>';
     return '  <section class="box" data-id="' + id + '">\n' +
       '    <p class="item-label">' + esc_(it.group || CONFIG.DEFAULT_GROUP) + '</p>\n' +
