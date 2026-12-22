@@ -45,7 +45,7 @@ textarea { min-height:80px; resize:vertical; }
     <h2>1. 목록에 보일 내용</h2>
     <div class="grid">
       <div class="full">
-        <label for="group">큰 제목 <small>프로그램 목록의 큰 제목입니다. 예: 자료를 서식으로, 개인정보 가리기. 같은 제목을 쓰면 한 칸에 묶입니다.</small></label>
+        <label for="group">분류 <small>프로그램 이름 위(작은 글씨)에 나옵니다. 예: 자료를 서식으로, 개인정보 가리기.</small></label>
         <input id="group" type="text" maxlength="30" list="groupList" placeholder="예: 자료를 서식으로">
         <datalist id="groupList">
           <option value="자료를 서식으로"></option>
@@ -84,7 +84,12 @@ textarea { min-height:80px; resize:vertical; }
         <input id="download" type="url" placeholder="https://">
       </div>
       <div class="full">
-        <label for="features">주요 기능 <small>한 줄에 하나씩. 최대 8줄.</small></label>
+        <div class="full">
+        <label for="mockFile">목업 이미지 <small>상세 화면 오른쪽에 들어갑니다. 프로그램 화면을 캡처해 올려 주세요. 자동으로 작게 줄여 저장합니다.</small></label>
+        <div class="row"><input id="mockFile" type="file" accept="image/png,image/jpeg,image/webp"><button type="button" id="mockClear">이미지 지우기</button></div>
+        <p class="muted" id="mockInfo">선택한 이미지가 없습니다. 비워 두면 "화면 이미지 준비 중"으로 보입니다.</p>
+      </div>
+      <label for="features">주요 기능 <small>한 줄에 하나씩. 최대 8줄.</small></label>
         <textarea id="features"></textarea>
       </div>
       <div class="full">
@@ -108,8 +113,8 @@ textarea { min-height:80px; resize:vertical; }
   <section class="box">
     <h2>4. 미리보기 (사이트 목록 모양)</h2>
     <div class="pv-box">
-      <p class="pv-title" id="pvGroup">큰 제목</p>
-      <p class="pv-label" id="pvTitle">프로그램 이름</p>
+      <p class="pv-label" id="pvGroup">분류</p>
+      <p class="pv-title" id="pvTitle">프로그램 이름</p>
       <h3 class="pv-sub" id="pvSummary">한 줄 설명</h3>
       <p class="pv-desc" id="pvDesc"></p>
       <span class="pv-state" id="pvState">내려받기 준비 중</span>
@@ -150,6 +155,7 @@ textarea { min-height:80px; resize:vertical; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+  var mockData = '';
   function collect() {
     var feats = $('features').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
     return {
@@ -162,7 +168,8 @@ textarea { min-height:80px; resize:vertical; }
       updated: val('updated'),
       download: val('download'),
       features: feats,
-      notes: $('notes').value.trim()
+      notes: $('notes').value.trim(),
+      image: mockData
     };
   }
 
@@ -183,6 +190,7 @@ textarea { min-height:80px; resize:vertical; }
   }
 
   function piiHits(text) {
+    text = String(text).replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+/g, '');
     var rules = [
       ['주민등록번호', /\b\d{6}\s?-\s?[1-8]\d{6}\b/g],
       ['휴대전화', /\b01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}\b/g],
@@ -203,7 +211,7 @@ textarea { min-height:80px; resize:vertical; }
 
   function problems(d) {
     var list = [];
-    if (!d.group) list.push('큰 제목을 적으세요.');
+    if (!d.group) list.push('분류를 적으세요.');
     if (!d.title) list.push('프로그램 이름을 적으세요.');
     if (!d.summary) list.push('한 줄 설명을 적으세요.');
     if (d.updated && !/^\d{4}-\d{2}-\d{2}$/.test(d.updated)) list.push('업데이트 날짜 형식이 맞지 않습니다.');
@@ -223,8 +231,8 @@ textarea { min-height:80px; resize:vertical; }
     $('checks').innerHTML = list.length
       ? '<ul class="problems">' + list.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>'
       : '<p class="ok">점검 통과. 내려받거나 보낼 수 있습니다.</p>';
-    $('pvGroup').textContent = d.group || '큰 제목';
     $('pvTitle').textContent = d.title || '프로그램 이름';
+    $('pvGroup').textContent = d.group || '분류';
     $('pvSummary').textContent = d.summary || '한 줄 설명';
     $('pvDesc').textContent = d.description;
     $('pvState').textContent = d.download ? '내려받기' : '내려받기 준비 중';
@@ -238,6 +246,35 @@ textarea { min-height:80px; resize:vertical; }
   $('sendUrl').addEventListener('change', function () {
     localStorage.setItem(SEND_KEY, JSON.stringify({ url: $('sendUrl').value.trim() }));
   });
+  function shrinkImage(file, done) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var max = 900, w = img.width, h = img.height;
+      if (w > max) { h = Math.round(h * max / w); w = max; }
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      done(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); done(''); setStatus('이미지를 읽지 못했습니다.'); };
+    img.src = url;
+  }
+  $('mockFile').addEventListener('change', function () {
+    var f = this.files[0];
+    if (!f) return;
+    shrinkImage(f, function (data) {
+      mockData = data;
+      $('mockInfo').textContent = data ? '이미지를 넣었습니다: ' + f.name : '선택한 이미지가 없습니다.';
+      refresh();
+    });
+  });
+  $('mockClear').addEventListener('click', function () {
+    mockData = '';
+    $('mockFile').value = '';
+    $('mockInfo').textContent = '선택한 이미지가 없습니다. 비워 두면 "화면 이미지 준비 중"으로 보입니다.';
+    refresh();
+  });
+
   Array.prototype.forEach.call(document.querySelectorAll('input, textarea'), function (el) {
     el.addEventListener('input', refresh);
   });

@@ -262,12 +262,14 @@ function parseProgram_(json) {
     title: String(d.title), summary: String(d.summary), description: String(d.description || ''),
     version: String(d.version || ''), updated: updated, download: dl,
     features: Array.isArray(d.features) ? d.features.map(String) : [],
-    notes: String(d.notes || '')
+    notes: String(d.notes || ''),
+    image: parseImage_(d.image)
   };
 }
 
 /** 개인정보처럼 생긴 값을 찾아 돌려준다. 값 자체는 앞부분만 보여 준다. */
 function scanPii_(text) {
+  text = String(text).replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+/g, '');
   var allow = CONFIG.PII_ALLOW;
   var rules = [
     ['주민등록번호', /\b\d{6}\s?-\s?[1-8]\d{6}\b/g],
@@ -291,7 +293,48 @@ function esc_(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/** 프로그램 상세 페이지(program/이름.html)를 데이터로 만든다. */
+/** 목업 이미지: https 주소 또는 작은 jpeg/png/webp 데이터(data:)만 허용한다. */
+function parseImage_(v) {
+  var s = String(v || '').trim();
+  if (!s) return '';
+  if (/^https:\/\/[^\s"'<>]+$/.test(s)) return s;
+  if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s)) {
+    if (s.length > 700000) throw new Error('목업 이미지가 너무 큽니다. 더 작은 이미지를 넣어 주세요.');
+    return s;
+  }
+  throw new Error('목업 이미지는 https 주소이거나 선택한 이미지 파일이어야 합니다.');
+}
+
+var DL_ICON = '<span class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span>';
+var EXTRA_CSS = [
+  '.page{max-width:1040px}',
+  '.head-full{}',
+  '.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start;margin-top:8px}',
+  '.side>h2:first-child{margin-top:0}',
+  '.mock{margin:0;border:1px solid var(--line-strong);border-radius:8px;background:#fff;overflow:hidden;aspect-ratio:4/3}',
+  '.mock img{width:100%;height:100%;object-fit:cover;display:block}',
+  '.mock-empty{display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:14px;background:repeating-linear-gradient(45deg,#fff 0 10px,#F6F6EA 10px 20px)}',
+  '.item-more{display:inline-flex;align-items:center;margin-right:20px;vertical-align:middle}',
+  '.dl{display:inline-flex;align-items:center;gap:8px}',
+  '.dl-ico{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.6px solid currentColor;flex:none;transition:background .15s,border-color .15s,color .15s}',
+  '.dl-ico svg{width:14px;height:14px}',
+  '.dl:hover .dl-ico,.dl:focus-visible .dl-ico{background:#D9F99D;border-color:#376962;color:#171717}',
+  '@media (max-width:760px){.split{grid-template-columns:1fr}.page{max-width:880px}}'
+].join('\n');
+var DL_JS = [
+  '(function(){',
+  'function dlUrl(u){var m=u.match(/drive\\.google\\.com\\/file\\/d\\/([^\\/?#]+)/);return m?"https://drive.google.com/uc?export=download&id="+m[1]:u;}',
+  'document.querySelectorAll("a[data-dl]").forEach(function(a){',
+  '  a.addEventListener("click",function(e){',
+  '    e.preventDefault();',
+  '    var f=document.createElement("iframe");f.hidden=true;f.src=dlUrl(a.href);document.body.appendChild(f);',
+  '    setTimeout(function(){f.remove();},60000);',
+  '  });',
+  '});',
+  '})();'
+].join('\n');
+
+/** 프로그램 상세 페이지(program/이름.html). 제목은 전체 너비, 아래는 왼쪽 안내·내려받기 / 오른쪽 목업(안내 줄부터). */
 function buildProgramPage_(info) {
   var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
   var date = info.updated || today;
@@ -305,21 +348,28 @@ function buildProgramPage_(info) {
     ? '    <p class="lead">' + esc_(info.description).replace(/\n/g, '<br>') + '</p>\n'
     : '';
   var btn = info.download
-    ? '<a class="btn" href="' + esc_(info.download) + '" rel="noopener">내려받기</a>'
+    ? '<a class="btn dl" href="' + esc_(info.download) + '" data-dl="1" rel="noopener">' + DL_ICON + '내려받기</a>'
     : '<p class="muted">내려받기 준비 중입니다.</p>';
   var version = info.version ? '<div><dt>버전</dt><dd>' + esc_(info.version) + '</dd></div>' : '';
+  var fig = info.image
+    ? '<figure class="mock"><img src="' + esc_(info.image) + '" alt="' + esc_(info.title) + ' 화면"></figure>'
+    : '<figure class="mock mock-empty"><span>화면 이미지 준비 중</span></figure>';
   return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="UTF-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-    '<title>' + esc_(info.title) + ' · 클릭.서울</title>\n<style>\n' + PROGRAM_CSS + '\n</style>\n</head>\n<body>\n<div class="page">\n' +
+    '<title>' + esc_(info.title) + ' · 클릭.서울</title>\n<style>\n' + PROGRAM_CSS + '\n' + EXTRA_CSS + '\n</style>\n</head>\n<body>\n<div class="page">\n' +
     '  <header class="site-header">\n    <a class="brand" href="../index.html">클릭.서울</a>\n    <nav class="site-nav" aria-label="주요 메뉴">\n' +
     '      <a href="../index.html">홈</a>\n      <a href="../program.html" aria-current="page">자동화 프로그램</a>\n' +
     '      <a href="../aistudy.html">AI 스터디</a>\n      <a href="../salarystudy.html">급여 스터디</a>\n    </nav>\n  </header>\n' +
-    '  <main class="box">\n    <p class="eyebrow">' + esc_(info.group) + '</p>\n' +
+    '  <main class="box">\n' +
+    '    <div class="head-full">\n' +
+    '    <p class="eyebrow">' + esc_(info.group) + '</p>\n' +
     '    <h1>' + esc_(info.title) + '</h1>\n    <p class="lead">' + esc_(info.summary) + '</p>\n' + desc +
     '    <dl class="meta">' + version + '<div><dt>업데이트</dt><dd>' + esc_(date) + '</dd></div></dl>\n' +
-    feats + notes + '    ' + btn + '\n' +
-    '    <p><a class="back" href="../program.html">← 자동화 프로그램 목록</a></p>\n  </main>\n' +
-    '  <footer class="site-footer"><p class="copyright">Copyright © 2026 도똘이. All rights reserved.</p></footer>\n</div>\n</body>\n</html>\n';
+    feats + '    </div>\n' +
+    '    <div class="split">\n    <div class="side">\n' + notes + '    ' + btn + '\n' +
+    '    <p><a class="back" href="../program.html">← 자동화 프로그램 목록</a></p>\n    </div>\n    ' + fig + '\n    </div>\n  </main>\n' +
+    '  <footer class="site-footer"><p class="copyright">Copyright © 2026 도똘이. All rights reserved.</p></footer>\n</div>\n' +
+    '<script>\n' + DL_JS + '\n</script>\n</body>\n</html>\n';
 }
 
 /** 튜토리얼 목록용 카드 (aistudy.html, salarystudy.html) */
@@ -353,30 +403,25 @@ function replaceRegion_(pageHtml, inner) {
   return pageHtml.slice(0, a + LIST_START.length) + '\n' + inner + pageHtml.slice(b);
 }
 
-/** 등록된 프로그램을 큰 제목(group)별 칸으로 묶어 HTML을 만든다. 등록 순서를 따른다. */
+/** 등록된 프로그램 목록. 큰 제목 = 프로그램 이름, 작은 분류 = 분류(group). */
 function buildAutoRegion_(items) {
-  var groups = [], byGroup = {};
-  items.forEach(function (it) {
-    var g = it.group || CONFIG.DEFAULT_GROUP;
-    if (!byGroup[g]) { byGroup[g] = []; groups.push(g); }
-    byGroup[g].push(it);
-  });
-  return groups.map(function (g) {
-    var body = byGroup[g].map(function (it) {
-      var id = esc_(it.id);
-      var dl = it.download
-        ? '      <a class="item-more" href="' + esc_(it.download) + '" rel="noopener">내려받기</a>\n'
-        : '      <span class="item-state">내려받기 준비 중</span>\n';
-      return '    <article class="item" data-id="' + id + '">\n' +
-        '      <p class="item-label">' + esc_(it.title) + '</p>\n' +
-        '      <h3 class="item-sub">' + esc_(it.summary) + '</h3>\n' +
-        (it.description ? '      <p class="item-desc">' + esc_(it.description) + '</p>\n' : '') +
-        '      <a class="item-more" href="program/' + id + '.html">자세히 보기</a>\n' + dl +
-        '    </article>\n';
-    }).join('');
-    return '  <section class="box">\n    <h2 class="box-title">' + esc_(g) + '</h2>\n    <div class="cols" style="--n:1">\n' +
-      body + '    </div>\n  </section>\n';
+  var body = items.map(function (it) {
+    var id = esc_(it.id);
+    var dl = it.download
+      ? '<a class="item-more dl" href="' + esc_(it.download) + '" data-dl="1" rel="noopener">' + DL_ICON + '내려받기</a>'
+      : '<span class="item-state">내려받기 준비 중</span>';
+    return '  <section class="box" data-id="' + id + '">\n' +
+      '    <p class="item-label">' + esc_(it.group || CONFIG.DEFAULT_GROUP) + '</p>\n' +
+      '    <h2 class="box-title">' + esc_(it.title) + '</h2>\n' +
+      '    <article class="item">\n' +
+      '      <h3 class="item-sub">' + esc_(it.summary) + '</h3>\n' +
+      (it.description ? '      <p class="item-desc">' + esc_(it.description) + '</p>\n' : '') +
+      '      <a class="item-more" href="program/' + id + '.html">자세히 보기</a>' + dl + '\n' +
+      '    </article>\n' +
+      '  </section>\n';
   }).join('');
+  return '<style>' + EXTRA_CSS.split('\n').filter(function (l) { return l.indexOf('.page{') !== 0 && l.indexOf('.split') !== 0 && l.indexOf('.mock') !== 0; }).join('\n') + '</style>\n' +
+    body + '<script>\n' + DL_JS + '\n</script>\n';
 }
 
 /* ───────── GitHub ───────── */
