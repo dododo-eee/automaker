@@ -34,6 +34,12 @@ textarea { min-height:80px; resize:vertical; }
 .pv-desc { color:var(--sub); font-size:15px; margin:0; white-space:pre-line; }
 .pv-state { display:inline-block; margin-top:12px; font-size:13px; color:var(--sub); }
 @media (max-width:600px) { .grid { grid-template-columns:1fr; } }
+.cands{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.cand{border:2px solid #C9C9B5;border-radius:8px;background:#fff;padding:8px;cursor:pointer;text-align:left;font:inherit}
+.cand img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border:1px solid #E3E3D6;border-radius:4px}
+.cand span{display:block;margin-top:6px;font-weight:700;font-size:14px}
+.cand.on{border-color:#376962;background:#D9F99D}
+@media(max-width:700px){.cands{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -88,6 +94,10 @@ textarea { min-height:80px; resize:vertical; }
         <label for="mockFile">목업 이미지 <small>상세 화면 오른쪽에 들어갑니다. 프로그램 화면을 캡처해 올려 주세요. 자동으로 작게 줄여 저장합니다.</small></label>
         <div class="row"><input id="mockFile" type="file" accept="image/png,image/jpeg,image/webp"><button type="button" id="mockClear">이미지 지우기</button></div>
         <p class="muted" id="mockInfo">선택한 이미지가 없습니다. 비워 두면 "화면 이미지 준비 중"으로 보입니다.</p>
+        <label for="progHtml">또는 프로그램 파일에서 화면 찍기 <small>프로그램 HTML 파일을 고르면 목업 후보 2개를 만듭니다. 고른 파일은 이 화면 안에서만 실행됩니다. 빈 화면이나 실제 데이터가 보이면 개인정보가 없는지 확인하세요.</small></label>
+        <div class="row"><input id="progHtml" type="file" accept=".html,.htm"><button type="button" id="btnShot">후보 2개 만들기</button></div>
+        <p class="muted" id="shotInfo"></p>
+        <div id="cands" class="cands"></div>
       </div>
       <label for="features">주요 기능 <small>한 줄에 하나씩. 최대 8줄.</small></label>
         <textarea id="features"></textarea>
@@ -144,6 +154,7 @@ textarea { min-height:80px; resize:vertical; }
   </section>
 </div>
 
+<script src="vendor/html2canvas.min.js"></script>
 <script>
 (function () {
   var SEND_KEY = 'programBuilder.send';
@@ -259,6 +270,82 @@ textarea { min-height:80px; resize:vertical; }
     img.onerror = function () { URL.revokeObjectURL(url); done(''); setStatus('이미지를 읽지 못했습니다.'); };
     img.src = url;
   }
+  function snap(doc, win, opts) {
+    return html2canvas(doc.body, Object.assign({ backgroundColor: '#FFFFFF', scale: 1, useCORS: true, logging: false, width: 1280, windowWidth: 1280 }, opts));
+  }
+  function toPanel(canvas, done) {
+    // 4:3 칸(900 × 675)에 맞춰 가운데 정렬
+    var W = 900, H = 675, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+    var k = Math.min(W / canvas.width, H / canvas.height);
+    var dw = canvas.width * k, dh = canvas.height * k;
+    g.drawImage(canvas, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    done(c.toDataURL('image/jpeg', 0.85));
+  }
+  var shotBusy = false;
+  function makeCandidates(html, done) {
+    var frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;height:960px;border:0';
+    frame.srcdoc = html;
+    document.body.appendChild(frame);
+    frame.onload = function () {
+      setTimeout(function () {
+        var doc = frame.contentDocument, win = frame.contentWindow;
+        var H = Math.min(4000, Math.max(960, doc.body.scrollHeight));
+        frame.style.height = H + 'px';
+        setTimeout(function () {
+          Promise.all([snap(doc, win, { windowHeight: 960, height: 960 }), snap(doc, win, { windowHeight: H, height: H })])
+            .then(function (cs) {
+              var out = [];
+              toPanel(cs[0], function (a) { out.push({ name: '후보 A · 상단 화면', data: a }); });
+              toPanel(cs[1], function (b) { out.push({ name: '후보 B · 전체 화면 축소', data: b }); });
+              frame.remove();
+              done(null, out);
+            })
+            .catch(function (e) { frame.remove(); done(e); });
+        }, 300);
+      }, 1200);
+    };
+  }
+  function showCandidates(list) {
+    var box = $('cands');
+    box.innerHTML = '';
+    list.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'cand'; b.setAttribute('aria-label', c.name + ' 선택');
+      b.innerHTML = '<img alt=""><span></span>';
+      b.querySelector('img').src = c.data;
+      b.querySelector('span').textContent = c.name + ' 사용';
+      b.addEventListener('click', function () {
+        mockData = c.data;
+        Array.prototype.forEach.call(box.children, function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        $('mockInfo').textContent = '선택됨: ' + c.name;
+        refresh();
+      });
+      box.appendChild(b);
+    });
+  }
+  $('btnShot').addEventListener('click', function () {
+    var f = $('progHtml').files[0];
+    if (!f) { $('shotInfo').textContent = '프로그램 HTML 파일을 먼저 고르세요.'; return; }
+    if (shotBusy) return;
+    if (typeof html2canvas === 'undefined') { $('shotInfo').textContent = '화면 찍기 도구를 불러오지 못했습니다. tools/vendor 폴더를 확인하세요.'; return; }
+    shotBusy = true;
+    $('shotInfo').textContent = '후보를 만드는 중입니다. 잠시 기다려 주세요...';
+    f.text().then(function (html) {
+      makeCandidates(html, function (err, list) {
+        shotBusy = false;
+        if (err) { $('shotInfo').textContent = '화면을 찍지 못했습니다: ' + err.message; return; }
+        $('shotInfo').textContent = '마음에 드는 후보를 누르면 목업으로 들어갑니다.';
+        showCandidates(list);
+      });
+    });
+  });
+
   $('mockFile').addEventListener('change', function () {
     var f = this.files[0];
     if (!f) return;
