@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나이스 급여외 수당 등록하기 · 클릭.서울</title>
+<style>
+:root {
+  --lemon: #FFFA85;
+  --paper: #FFFEF9;
+  --ink: #191A12;
+  --sub: #52523C;
+  --outer: #E9E9DB;
+  --line: #C9C9B5;
+  --line-strong: #9D9D6E;
+  --lime: #D7F56B; /* 헤더 메뉴 선택 줄, 화면 예시 번호표, 비고 번호 */
+  --serif: "KoPub Batang", "KoPubBatang", "KoPubWorld Batang", "Noto Serif KR", "Noto Serif CJK KR", "바탕", "Batang", serif;
+  --sans: "SF Pro KR", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "맑은 고딕", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--outer); color: var(--ink); font: 16px/1.7 var(--sans); word-break: keep-all; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.page { max-width: 1120px; margin: 0 auto; padding: 16px; }
+
+/* 히어로 + 헤더 */
+.top { border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.hero { background: var(--lemon); padding: 36px 48px 32px; }
+.back { display: inline-block; font-size: 14px; font-weight: 700; text-decoration: none; margin-bottom: 18px; border-bottom: 1px solid var(--ink); }
+.hero-eyebrow { font-weight: 700; font-size: 14px; margin: 0 0 10px; }
+.hero h1 { font-family: var(--serif); font-weight: 800; font-size: clamp(32px, 4.4vw, 52px); line-height: 1.18; letter-spacing: -0.02em; margin: 0 0 12px; }
+.hero-desc { color: var(--sub); font-size: 16px; margin: 0; max-width: 40em; }
+
+.site-header {
+  background: var(--line); /* #C9C9B5 */
+  border-top: 1px solid var(--line-strong);
+  padding: 0 32px 0 48px;
+  display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap;
+}
+.brand { font-family: var(--serif); font-weight: 800; font-size: 22px; text-decoration: none; margin-right: auto; padding: 14px 0; }
+.site-nav { display: flex; gap: 0 28px; flex-wrap: wrap; }
+.site-nav a { text-decoration: none; font-weight: 700; font-size: 17px; padding: 20px 2px 15px; border-bottom: 5px solid transparent; }
+.site-nav a:hover { border-bottom-color: var(--line-strong); }
+.site-nav a[aria-current="page"] { border-bottom-color: var(--lime); }
+
+/* 플레이어 박스 */
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; margin-top: 16px; }
+.player { padding: 0 0 8px; overflow: hidden; }
+
+/* 상단 진행바: 단계마다 한 칸 */
+.bars { display: flex; gap: 6px; padding: 24px 48px 0; }
+.bar { flex: 1; height: 6px; background: var(--outer); border-radius: 3px; overflow: hidden; padding: 0; border: 0; cursor: pointer; }
+.bar span { display: block; height: 100%; width: 0; background: var(--ink); }
+
+.stage { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; padding: 32px 48px 32px; align-items: start; }
+.step-text { border-top: 1px solid var(--line); padding-top: 16px; }
+.step-count { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; }
+.step-no { color: var(--ink); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.02em; }
+.step-total { color: var(--sub); font-weight: 700; font-size: 15px; }
+.step-title { font-family: var(--serif); font-weight: 800; font-size: clamp(26px, 2.8vw, 34px); line-height: 1.25; margin: 8px 0 12px; }
+.step-desc { font-size: 16px; color: var(--ink); margin: 0; }
+/* 설명 모션: 생성기에서 고른 모션과 초(motionSec)로 움직인다 */
+.step-desc.mo-slide { animation: moSlide var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
+@keyframes moSlide { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.step-desc.mo-caret::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: currentColor; animation: moBlink 0.9s steps(1) infinite; }
+@keyframes moBlink { 50% { opacity: 0; } }
+.step-desc .mo-ch { animation: moFade calc(var(--mo-dur, 1s) * 0.4) linear both; }
+@keyframes moFade { from { opacity: 0; } to { opacity: 1; } }
+.step-desc.mo-left { animation: moLeft var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
+@keyframes moLeft { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+.step-desc.mo-right { animation: moRight var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
+@keyframes moRight { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+.step-desc.mo-fade { animation: moFadeAll var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
+@keyframes moFadeAll { from { opacity: 0; } to { opacity: 1; } }
+.step-desc.mo-zoom { animation: moZoom var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; transform-origin: left center; }
+@keyframes moZoom { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+.step-desc.mo-blur { animation: moBlur var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
+@keyframes moBlur { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
+.step-desc .mo-sen { animation: moFade calc(var(--mo-dur, 1s) * 0.3) linear both; }
+.step-desc .mo-hl { background: linear-gradient(transparent 55%, #d9f99d 55%) no-repeat 0 0 / 0% 100%; box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: moHl var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
+@keyframes moHl { to { background-size: 100% 100%; } }
+.step-desc.mo-bounce { animation: moBounce var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
+@keyframes moBounce { 0% { opacity: 0; transform: translateY(28px); } 55% { opacity: 1; transform: translateY(-6px); } 80% { transform: translateY(2px); } 100% { transform: none; } }
+.step-desc.mo-pop { animation: moPop var(--mo-dur, 1s) var(--mo-ease, ease-out) var(--mo-delay, 0s) both; }
+@keyframes moPop { 0% { opacity: 0; transform: scale(0.5); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: none; } }
+.step-desc.mo-loop { animation: moLoop var(--mo-dur, 1s) var(--mo-ease, ease-in-out) var(--mo-delay, 0s) infinite; }
+@keyframes moLoop { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
+.step-desc.mo-marquee { display: block; white-space: nowrap; overflow: hidden; animation: moMarquee var(--mo-dur, 1s) linear var(--mo-delay, 0s) infinite; }
+@keyframes moMarquee { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+.pic-fade { animation: moFadeAll var(--pic-dur, 1s) ease-out both; }
+.pic-up { animation: moSlide var(--pic-dur, 1s) ease-out both; }
+.pic-left { animation: moLeft var(--pic-dur, 1s) ease-out both; }
+.pic-right { animation: moRight var(--pic-dur, 1s) ease-out both; }
+.pic-zoom { animation: moZoom var(--pic-dur, 1s) ease-out both; }
+.pic-blur { animation: moBlur var(--pic-dur, 1s) ease-out both; }
+.pic-bounce { animation: moBounce var(--pic-dur, 1s) ease-out both; }
+.pic-pop { animation: moPop var(--pic-dur, 1s) ease-out both; }
+.pic-loop { animation: moLoop var(--pic-dur, 1s) ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .step-desc, .step-desc .mo-ch { animation: none !important; } .step-desc.mo-caret::after { animation: none; } }
+.step-hint { margin: 18px 0 0; padding: 12px 14px; border-left: 4px solid var(--line-strong); background: #F6F6EA; font-size: 14px; color: var(--sub); }
+.step-hint b { color: var(--ink); margin-right: 6px; }
+
+/* 화면 예시 */
+.screen { border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; overflow: hidden; box-shadow: 0 10px 30px rgba(25, 26, 18, 0.08); }
+.screen-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: var(--outer); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--sub); font-weight: 700; }
+.screen-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.screen-bar span { margin-left: 8px; }
+.screen-body { position: relative; padding: 18px; min-height: 320px; font-size: 14px; }
+.screen-body img { display: block; width: 100%; height: auto; }
+.screen-body.has-img { padding: 0; min-height: 0; }
+.shot { position: relative; }
+.shot .mark { position: absolute; outline-offset: 0; }
+.shot .mark.label-in::after { top: 4px; right: 4px; }
+.stage.no-screen { grid-template-columns: 1fr; }
+.stage.no-screen .screen { display: none; }
+.fade { animation: fade .18s ease-out; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* 강조 박스: 먹색 테두리 + 연두 번호표 */
+.hl { position: relative; outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.hl[data-label]::after {
+  content: attr(data-label);
+  position: absolute; top: -14px; right: -12px;
+  background: var(--lime); color: var(--ink);
+  font-size: 12px; font-weight: 800; line-height: 1;
+  padding: 5px 7px; border-radius: 3px;
+  white-space: nowrap;
+}
+
+/* 화면 예시에 쓰는 부품 */
+.m-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.m-panel { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--paper); }
+.m-panel h4 { margin: 0 0 6px; font-size: 12px; color: var(--sub); }
+.m-panel p { margin: 0; font-size: 13px; line-height: 1.8; }
+.m-btn { display: inline-block; margin-top: 14px; padding: 6px 14px; border-radius: 6px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 13px; }
+.m-chat { display: grid; grid-template-columns: 120px 1fr; gap: 14px; min-height: 284px; }
+.m-side { border-right: 1px solid var(--line); padding-right: 12px; font-size: 13px; color: var(--sub); }
+.m-side .m-new { display: block; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink); font-weight: 700; margin-bottom: 12px; text-align: center; }
+.m-side p { margin: 0 0 6px; }
+.m-main { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+.m-empty { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--sub); font-size: 13px; }
+.m-input { border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--ink); background: var(--paper); display: flex; gap: 10px; align-items: flex-end; }
+.m-input p { margin: 0; flex: 1; }
+.m-input .m-send { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--paper); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+.m-bubble { align-self: flex-start; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.m-bubble.me { align-self: flex-end; background: #F6F6EA; }
+.m-bubble ol { margin: 0; padding-left: 18px; }
+.m-muted { color: var(--sub); }
+
+/* 자동 화면: 생성기가 자료에서 만든 화면 그림 */
+.am { margin: -18px; min-height: 356px; display: flex; flex-direction: column; background: #fff; }
+.am-menu { display: flex; gap: 4px; flex-wrap: wrap; padding: 8px 12px; background: #F6F6EA; border-bottom: 1px solid var(--line); }
+.am-menu span { padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 700; color: var(--sub); }
+.am-menu span.on { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+.am-body { flex: 1; padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
+.am-crumb { font-size: 12px; color: var(--sub); }
+.am-head { font-weight: 800; font-size: 17px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.am-row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; font-size: 13px; }
+.am-label { color: var(--sub); font-weight: 700; }
+.am-input { display: block; border: 1px solid var(--line-strong); border-radius: 5px; padding: 7px 10px; color: var(--sub); background: var(--paper); min-height: 34px; }
+.am-checks { display: flex; gap: 8px 16px; flex-wrap: wrap; }
+.am-check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; padding: 4px 6px; }
+.am-check i { width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; }
+.am-lines { display: grid; gap: 8px; }
+.am-lines i { display: block; height: 9px; border-radius: 5px; background: var(--outer); }
+.am-lines i:nth-child(2) { width: 82%; }
+.am-lines i:nth-child(3) { width: 64%; }
+.am-doc { border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; background: var(--paper); font-size: 13px; }
+.am-doc b { display: block; font-size: 15px; margin-bottom: 6px; }
+.am-doc p { margin: 0; color: var(--sub); }
+.am-btns { margin-top: auto; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding-top: 6px; }
+.am-btn { padding: 6px 16px; border-radius: 5px; border: 1px solid var(--line-strong); background: var(--paper); font-weight: 700; font-size: 13px; }
+.am-btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+.am-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: pt; }
+.am-points li { counter-increment: pt; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.6; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.am-points li::before { content: counter(pt); flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 3px; background: var(--lime); color: var(--ink); font-weight: 800; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+.am-points li.lead { counter-increment: none; border: 0; background: none; padding: 4px 0 0; font-weight: 800; }
+.am-points li.lead::before { display: none; }
+
+/* 강의 안쪽 디자인: 클릭.서울 틀은 그대로 두고, 강의 화면만 폴더 디자인(크림 종이, 청록 글자, 연두 형광펜)으로 바꾼다 */
+.player {
+  --paper: #fffdf6; --ink: #2d4346; --sub: #4f6b6e; --line: #c9d6cf; --line-strong: #376962;
+  --lime: #d9f99d; --outer: #eef3ec;
+  background: var(--paper); border-color: #c9d6cf; border-radius: 6px;
+  font-family: "SF Pro KR", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "맑은 고딕", "Malgun Gothic", system-ui, sans-serif;
+}
+.player .step-title { font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.1vw, 43px); line-height: 1.1; }
+.player .step-desc { font-size: 15px; font-weight: 600; }
+.player .step-hint { background: #f3f8f1; border-left-color: #376962; color: #4f6b6e; }
+.player .play { color: #376962; }
+.player .bar span { background: #376962; }
+.player .dot.done { background: #eef5ee; }
+.player .dot[aria-current="step"] { background: #d9f99d; border-color: #376962; }
+.player .screen { border-color: #376962; box-shadow: none; }
+.player .screen-bar { background: #eef3ec; }
+.player .hl { outline-color: #2d4346; }
+
+/* 조작 줄 */
+.controls { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 16px 48px 24px; border-top: 1px solid var(--line); }
+.play { width: 40px; height: 40px; padding: 0; margin-left: -8px; border: 0; background: none; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; }
+.play:hover { background: #F6F6EA; }
+.play svg { width: 22px; height: 22px; display: block; }
+.play .i-play { display: none; }
+.play.is-paused .i-play { display: block; }
+.play.is-paused .i-pause { display: none; }
+.dots { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.dot { width: 30px; height: 30px; border-radius: 3px; border: 1px solid var(--line); background: transparent; font-weight: 800; font-size: 13px; cursor: pointer; padding: 0; }
+.dot.done { background: #F6F6EA; }
+.dot[aria-current="step"] { background: var(--lemon); border-color: var(--line-strong); }
+.time { font-size: 13px; color: var(--sub); }
+
+/* 전체 단계 목록 */
+.notes-box { padding: 40px 48px; }
+.box-title { font-family: var(--serif); font-weight: 800; font-size: clamp(24px, 2.8vw, 32px); line-height: 1.2; margin: 0 0 20px; }
+.note-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.note-list li { border-top: 1px solid var(--line); padding: 14px 0 16px; display: flex; gap: 12px; align-items: flex-start; }
+.note-num { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 3px; background: var(--lime); color: var(--ink); font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+.note-text { margin: 0; font-size: 15px; color: var(--ink); white-space: pre-line; }
+
+.site-footer { text-align: center; font-size: 13px; color: var(--sub); padding: 32px 0 24px; }
+.site-footer p { margin: 0; }
+.site-footer a { color: var(--ink); }
+.copyright { margin-top: 4px !important; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 880px) {
+  .hero { padding: 28px 24px; }
+  .site-header { padding: 0 24px; }
+  .bars { padding: 20px 24px 0; }
+  .stage { grid-template-columns: 1fr; padding: 24px; gap: 24px; }
+  .controls { padding: 16px 24px 20px; }
+  .notes-box { padding: 28px 24px; }
+  .note-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .page { padding: 10px; }
+  .site-header { padding: 0 16px; gap: 0; }
+  .brand { padding: 12px 0 0; }
+  .site-nav { gap: 0 18px; }
+  .site-nav a { font-size: 15px; padding: 10px 0 9px; border-bottom-width: 4px; }
+  .m-cols, .m-chat { grid-template-columns: 1fr; }
+  .m-side { border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 10px; }
+  .dots { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .fade { animation: none; } }
+
+
+:root{--ink:#171717;--body:#2D4346;--green:#D9F99D;--teal:#376962;--line:#C9C9B5;--serif:"KoPub Batang","Noto Serif KR","바탕",serif;--sans:"Apple SD Gothic Neo","Noto Sans KR","맑은 고딕",sans-serif}
+*{box-sizing:border-box}
+
+
+.player{background:#fff;border:1px solid var(--line)}
+.stage{aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:#fff}
+.scene{height:100%;padding:3.8% 4%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1.2cqw}
+.head{display:flex;align-items:baseline;gap:2.5cqw;justify-content:space-between}
+h1{font-family:var(--serif);font-weight:800;font-size:clamp(15px,3.25cqw,34px);line-height:1.23;letter-spacing:-.045em;margin:0;overflow-wrap:anywhere;word-break:keep-all}
+mark{background:var(--green);color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 .06em}
+.counter{flex-shrink:0;display:flex;align-items:baseline;gap:.55cqw;color:#171717;white-space:nowrap}
+.counter b{font:800 clamp(20px,4.5cqw,46px)/1 var(--serif)}.counter small{font-weight:700;font-size:clamp(8px,1.4cqw,14px)}
+.visual{width:100%;height:100%;min-height:0;display:block;overflow:visible}
+.caption{margin:0;border-top:1px solid var(--line);padding-top:1.2cqw;color:var(--body);font-size:clamp(12px,1.95cqw,18px);font-weight:650;line-height:1.65;word-break:keep-all;text-align:center}
+.controls{min-height:88px;border-top:1px solid var(--line);padding:16px 4%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.playgroup{display:flex;align-items:center;gap:12px}.play{display:grid;place-items:center;background:none;border:0;color:var(--teal);width:38px;height:38px;cursor:pointer;padding:4px}
+.play svg{height:27px;width:27px;fill:currentColor}.time{font-size:13px;color:var(--teal);font-weight:600;min-width:76px}.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{width:30px;height:30px;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:2px;font:700 13px var(--sans);color:var(--body)}
+.step.past{background:#EEF3EC}.step[aria-current="step"]{background:#EEF3EC;border-color:var(--teal);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}.progress{height:3px;background:#EEF3EC}.progress span{display:block;height:100%;width:0;background:var(--teal)}
+.notes{border-top:16px solid #F3F8F1;background:#fff;padding:30px 4% 32px}.notes h2{font:800 32px/1.2 var(--serif);margin:0 0 24px}.notegrid{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;list-style:none;padding:0;margin:0}
+.notegrid li{border-top:1px solid var(--line);padding:15px 0;display:flex;gap:12px;color:var(--body);font-size:15px;font-weight:600;line-height:1.7;word-break:keep-all}
+.notegrid b{flex:none;width:24px;height:24px;text-align:center;background:#EDE890;color:var(--ink);line-height:24px}
+svg .shape{stroke:var(--ink);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round;fill:#fff}
+svg .thin{stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;fill:none}
+svg .accent{fill:#F6F4D2}svg .lime{fill:#D9F99D}svg .teal{fill:var(--teal)}svg .label{font:700 20px var(--sans);fill:var(--ink);text-anchor:middle}svg .small{font:700 16px var(--sans);fill:var(--body);text-anchor:middle}
+svg .path{stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.pop,.draw,.move{animation-fill-mode:both;animation-play-state:paused;animation-delay:var(--delay);animation-timing-function:ease-in-out}
+.pop{animation-name:pop;animation-duration:.65s;transform-box:fill-box;transform-origin:center}
+.draw{animation-name:draw;animation-duration:1.4s;animation-timing-function:ease-out;stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+.move{animation-name:move;animation-duration:1.4s}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes move{0%{opacity:0;transform:translateX(0)}12%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateX(var(--dx))}}
+@media(max-width:600px){.page{margin:12px auto;padding:0 6px}.topic{font-size:12px;padding:0 4px}.notegrid{grid-template-columns:1fr}.notes{padding:22px 4%}.notes h2{font-size:28px}.controls{min-height:76px;padding:12px 4%}.caption{font-size:clamp(9px,2.65cqw,13px)}h1{font-size:clamp(14px,3.7cqw,25px)}.scene{gap:.6cqw}}
+@media(prefers-reduced-motion:reduce){.pop,.draw,.move{animation-duration:.001s!important;animation-delay:0s!important}}
+
+.stage{display:block}.stage .scene{width:100%}
+.tut{margin:16px 0 0}
+.player{margin:0}
+
+/* v4: 한 화면에 재생 조작부까지 보이도록 세로 줄이기 */
+.hero{padding:20px 36px 18px}
+.hero .back{margin-bottom:8px;font-size:13px}
+.hero-eyebrow{margin:0 0 6px;font-size:13px}
+.hero h1{font-size:clamp(24px,2.7vw,34px);margin:0 0 6px;line-height:1.2}
+.hero-desc{font-size:14px;margin:0}
+.site-header a{padding:12px 2px 9px}
+.site-header .brand{padding:9px 0}
+.stage{height:clamp(300px,54vh,600px);aspect-ratio:auto}
+.stage .scene{height:100%}
+.visual{height:100%}
+.controls{min-height:64px;padding:10px 4%}
+.tut{margin-top:12px}
+
+/* v8: 상단 진행 막대, 페이지 표시, 고딕 제목, 일러스트 텍스트 아래 */
+.box{background:var(--paper);border-left:1px solid var(--line-strong);border-right:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);border-radius:0 0 8px 8px}
+.site-header{background:var(--line);border-top:1px solid var(--line-strong);padding:0 32px 0 48px;display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-weight:800;font-size:22px;text-decoration:none;color:var(--ink);margin-right:auto;padding:14px 0}
+.site-nav{display:flex;gap:0 28px;flex-wrap:wrap}
+.site-nav a{text-decoration:none;color:var(--ink);font-weight:700;font-size:17px;padding:20px 2px 15px;border-bottom:5px solid transparent}
+.site-nav a[aria-current="page"]{border-bottom-color:var(--lime)}
+.hero{padding:28px 48px 24px}
+.bars{display:flex;gap:8px;padding:20px 48px 0}
+.bars .bar{flex:1;height:6px;background:#EEF3EC;border-radius:3px;overflow:hidden;border:0;padding:0;cursor:default}
+.bars .bar span{display:block;height:100%;width:0;background:#376962}
+.stage{height:auto;aspect-ratio:auto;display:block;padding:16px 48px 0}
+.scene{display:block;height:auto}
+.head{border-top:1px solid var(--line);padding-top:14px}
+.counter{display:flex;align-items:baseline;gap:8px;color:var(--ink);margin:0}
+.counter b{font:800 46px/1 var(--sans);letter-spacing:-.02em;color:var(--ink)}
+.counter small{font-weight:700;font-size:15px;color:var(--sub)}
+.scene h1{font-family:var(--sans);font-weight:800;font-size:clamp(28px,3vw,40px);line-height:1.22;letter-spacing:-.02em;margin:8px 0;color:var(--ink);word-break:keep-all}
+.caption{font-size:clamp(14px,1.4vw,17px);line-height:1.6;color:var(--body,#2D4346);font-weight:600;margin:0 0 14px}
+.stage .visual{height:clamp(220px,31vh,320px);width:100%;display:block;border:1px solid var(--teal);border-radius:8px;background:#fff}
+.controls{padding:12px 4%;min-height:64px;margin-top:8px;border-top:1px solid var(--line)}
+.step[aria-current="step"]{background:#D9F99D;border-color:#376962}
+.step.past{background:#EEF3EC}
+.progress{margin-top:0}
+.stage .scene{height:auto;padding:0;display:block;container-type:normal}
+.head{display:block}
+.caption{text-align:left;border-top:0;padding-top:0}
+.stage .visual{height:clamp(200px,27vh,280px);min-height:0}
+.tut{margin-top:16px}
+.player{margin:0;overflow:visible}
+.bars{padding:20px 48px 0}
+.stage{aspect-ratio:auto;container-type:normal;overflow:visible}
+.scene h1{color:#171717}.counter{color:#171717}.counter b{color:#171717}
+.merge-highlight{background:#D9F99D;color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone;font-weight:800;padding:0 .12em}
+.glossary{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,3fr);margin:0;font-size:15px;color:#2D4346;line-height:1.65}
+.glossary dt,.glossary dd{border-top:1px solid var(--line);padding:12px 10px;margin:0}
+.glossary dt{font-weight:800;overflow-wrap:anywhere}
+.glossary dd{font-weight:500}
+@media(max-width:600px){.glossary{grid-template-columns:minmax(100px,1fr) minmax(0,2fr);font-size:13px}.glossary dt,.glossary dd{padding:10px 6px}}
+@media(max-width:560px){.site-header{padding:0 16px;gap:0}.site-nav{gap:0 14px}.site-nav a{font-size:14px;padding:8px 0 7px;border-bottom-width:4px}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top">
+<section class="hero">
+<a class="back" href="../salarystudy.html">← 급여 스터디 목록</a>
+<p class="hero-eyebrow">급여 실무</p>
+<h1>나이스 급여외 수당 등록하기</h1>
+<p class="hero-desc">수당 구분부터 비과세 한도 계산, 개인별 등록과 파일 반영까지 배워요.</p>
+</section>
+<header class="site-header">
+<a class="brand" href="../index.html">클릭.서울</a>
+<nav class="site-nav" aria-label="주요 메뉴">
+<a href="../index.html">홈</a>
+<a href="../program.html">자동화 프로그램</a>
+<a href="../aistudy.html">AI 스터디</a>
+<a href="../salarystudy.html" aria-current="page">급여 스터디</a>
+</nav>
+</header>
+</div>
+<main class="tut" aria-label="급여외 수당 원본 교육 콘텐츠"><iframe id="original-player" title="나이스 급여외 수당 원본 재생 화면" allow="autoplay" scrolling="no" style="display:block;width:100%;height:550px;border:0;border-radius:7px;background:#f3f3ea" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;급여외 수당 등록하기 · 학교행정 실무노트&lt;/title&gt;
+&lt;style&gt;
+:root{--ink:#183f36;--muted:#556861;--orange:#ac472a;--line:#cbd2c8;--paper:#fffdf4;--mint:#e3eee2}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f3f3ea;font-family:&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,system-ui,sans-serif;word-break:keep-all;line-height:1.55}button,a{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #b55427;outline-offset:3px}button:disabled{opacity:.4;cursor:default}[hidden]{display:none!important}.frame{max-width:1240px;margin:auto;padding:0 clamp(16px,4vw,58px) 16px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #abb7ac;min-height:76px;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.05em;font-size:20px}.brand svg{background:var(--ink);border-radius:8px;padding:7px;width:36px;height:36px}.micro,.index,.folio,.eyebrow,.badge,.time{font:700 11px/1.4 Consolas,monospace;letter-spacing:.09em}.mast{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:bold}.dot{width:8px;height:8px;background:#c16b43;border-radius:50%}.layout{display:grid;grid-template-columns:188px minmax(0,1fr);gap:clamp(16px,3vw,40px);margin-top:30px}aside{padding-top:12px}.index{color:var(--orange)}h2,h1,p{margin:0}aside h2{font-size:23px;letter-spacing:-.07em;margin:4px 0 20px}nav{display:grid;gap:4px}.chapter{background:transparent;border:1px solid transparent;text-align:left;padding:10px 12px;border-radius:5px;display:flex;align-items:center;gap:12px;font-size:14px;color:#475d53}.chapter b{font:12px Consolas,monospace;color:#67776c}.chapter[aria-current]{border-color:#bfccbc;background:#e2eadc;font-weight:800;color:var(--ink)}.chapter[aria-current] b{color:var(--ink)}.chapter:hover{background:#e8ebe1}.sheet{background-color:var(--paper);border:1px solid #b8c4b8;border-radius:7px;box-shadow:0 4px 0 -1px #e8e8dc,0 5px 0 -1px #b9c2b6;overflow:hidden}.sheetHead,.sheetFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 25px}.sheetHead{border-bottom:1px solid #d6dace;font-size:12px;font-weight:700}.sheetHead span:first-child{display:flex;align-items:center;gap:9px}.badge{font-size:10px;border:1px solid #b9c6b8;border-radius:3px;padding:3px 6px;color:#546e5a}.sheetFoot{border-top:1px dashed #bdc9ba;font-size:11px;color:var(--muted)}.scene{min-height:clamp(370px,50vh,540px);padding:clamp(24px,3vw,44px);background-image:linear-gradient(#9cad8c12 1px,transparent 1px),linear-gradient(90deg,#9cad8c12 1px,transparent 1px);background-size:20px 20px;display:flex;flex-direction:column;justify-content:center;animation:arrive .5s ease-out both}.eyebrow{color:var(--orange);margin-bottom:14px;display:flex;align-items:center;gap:9px}.eyebrow:before{content:&quot;&quot;;width:20px;height:2px;background:currentColor}.cover{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:8px}.cover h1{font-size:clamp(44px,4.8vw,72px);line-height:1.16;letter-spacing:-.09em}.underline{position:relative;isolation:isolate}.underline:after{content:&quot;&quot;;position:absolute;bottom:0;left:0;width:100%;height:.17em;background:#ecc28b;border-radius:70% 20% 35% 30%;z-index:-1;transform:rotate(-2deg) scaleX(var(--underline-progress,0));transform-origin:left}.intro{margin-top:24px;color:var(--muted);font-size:17px;max-width:25em}.art{width:100%;max-height:310px}.scene h2{font-size:clamp(25px,3vw,40px);line-height:1.28;letter-spacing:-.07em}.lede{margin-top:10px;color:var(--muted);font-size:16px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}.card,.receipt{background:#fffef8;border:1px solid #c7cdbf;border-radius:7px;padding:18px}.card h3{font-size:19px;letter-spacing:-.04em;margin:5px 0}.card p{font-size:15px}.tint{background:#e8efe3}.small{font-size:12px;font-weight:800;color:var(--orange)}.big{display:block;font-size:clamp(25px,3vw,42px);line-height:1.4;letter-spacing:-.07em}.note{border-left:3px solid #b9683b;padding:8px 12px;margin-top:18px;background:#f5efdf;font-size:14px}.rows{margin-top:16px}.row{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:11px 0;border-bottom:1px dashed #bcc9bc}.row:last-child{border:0}.row strong{color:#325a48}.quizgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;margin-top:20px}.receipt{padding:13px 18px;box-shadow:2px 3px 0 #d9dfd2}.receipt div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #c3caba;font-size:15px}.receipt div:last-child{border:0}.receipt b{white-space:nowrap}.quizbox{padding:17px;border:1px dashed #9aae98;background:var(--mint);border-radius:7px;align-content:center}.action,a.action{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:white;border:1px solid var(--ink);border-radius:5px;padding:10px 15px;font-weight:700;text-decoration:none;font-size:14px}.quizbox p{font-size:14px;margin-top:6px}.answer{animation:arrive .45s ease-out}.path{margin:18px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.path b{border:1.6px solid #547360;border-radius:6px 9px 5px 8px / 8px 5px 8px 5px;background:#fffef6;box-shadow:1px 2px #c3d0bb;padding:6px 10px;font-size:14px;transform:rotate(-1deg)}.path b:last-child{background:#e2ebd9;transform:rotate(.6deg)}.resource{border-left:4px solid #55765b;padding:15px 20px;background:#e9efe3;margin-top:18px}.resource h3{margin:4px 0 12px;font-size:21px}.player{margin-top:20px}.tracks{display:flex;gap:4px}.track{height:4px;flex:1;background:#d4dbcf;border-radius:2px;overflow:hidden}.track i{display:block;width:100%;height:100%;background:var(--orange);transform-origin:left;transform:scaleX(0)}.controls{display:flex;gap:6px;align-items:center;margin-top:12px;flex-wrap:wrap}.ctrl{background:#fafbf4;border:1px solid #bdc9bc;border-radius:5px;min-height:40px;padding:7px 12px;font-size:13px;font-weight:700}.ctrl:hover:not(:disabled){background:#e5ebdf}.push{margin-left:auto}.time{color:var(--muted);font-variant-numeric:tabular-nums}.status{display:flex;align-items:center;gap:9px}.footer{display:flex;justify-content:space-between;gap:10px;margin-top:25px;border-top:1px solid var(--line);padding:12px 0;color:var(--muted);font-size:11px}.paused *{animation-play-state:paused!important}.paused .scene,.paused .answer{animation:none!important}@keyframes arrive{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}@media(max-width:900px){.layout{grid-template-columns:154px minmax(0,1fr);gap:17px}.chapter{gap:9px;padding:9px 7px}.scene{padding:24px}.cover h1{font-size:44px}.frame{padding-inline:20px}}@media(max-width:720px){header{min-height:58px}.layout{display:flex;flex-direction:column;margin-top:12px;gap:12px}aside{padding:0}aside h2,aside&gt;.index{display:none}nav{display:flex;overflow-x:auto;padding:3px 1px 5px}.chapter{flex:none;padding:6px 9px;font-size:12px}.scene{min-height:350px}.cover{grid-template-columns:1.15fr 1fr}.cover h1{font-size:clamp(34px,7vw,48px)}.intro{font-size:15px;margin-top:14px}.footer .micro{display:none}.footer{margin-top:16px}.frame{padding-inline:12px}.sheetHead,.sheetFoot{padding:10px 15px}.player{margin-top:12px}}@media(max-width:480px){.scene{padding:18px;min-height:358px}.cover{display:flex;flex-direction:column-reverse;align-items:stretch}.art{height:126px}.cover h1 br{display:none}.cover h1{font-size:34px}.cards,.quizgrid{grid-template-columns:1fr;gap:8px;margin-top:12px}.card,.quizbox,.receipt{padding:10px 13px}.card h3{margin:2px 0}.receipt div{padding:4px 0}.row{grid-template-columns:83px 1fr;gap:9px;font-size:14px}.ctrl,.action{padding:7px 9px}.controls{gap:4px}.time{font-size:10px}.sheetFoot{align-items:flex-end}.mast{font-size:11px}.brand{font-size:17px}.eyebrow{margin-bottom:9px}.path{gap:5px}.path b{font-size:12px;padding:5px}.footer{font-size:10px}}
+
+/* 입력 시연 */
+.demo-scene h2{font-size:clamp(23px,2.6vw,34px);letter-spacing:-.03em}
+.demo-scene .lede{font-size:14px}
+.demo-stage{margin-top:18px;overflow:hidden;border:1px solid #b8c4b8;border-radius:9px;background:#fffef9}
+.demo-bar{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:#edf1e7;border-bottom:1px solid #ccd4c7;font-size:12px}
+.demo-viewport{height:290px;overflow:hidden;background:#fffef9}
+.demo-viewport svg{display:block;width:100%;height:100%;font-family:&quot;Malgun Gothic&quot;,&quot;Apple SD Gothic Neo&quot;,sans-serif}
+.form-label{fill:#294c3c;font-size:17px;font-weight:700}
+.form-value{fill:#183f36;font-size:19px;font-variant-numeric:tabular-nums}
+.form-box{fill:#fffef9;stroke:#839481;stroke-width:1.5}
+.form-inactive{fill:#f0f1eb;stroke:#d5dace;stroke-width:1}
+.demo-focus{fill:#f0dfb733;stroke:#ac472a;stroke-width:2.5;stroke-dasharray:7 4;pointer-events:none}
+.demo-caption{min-height:64px;padding:12px 15px;border-top:1px dashed #c0cab8;font-size:15px}
+.demo-caption b{display:block;font-size:12px;color:#ac472a;margin-bottom:2px}
+.demo-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}
+@media(max-width:480px){.demo-scene{padding:16px}.demo-viewport{height:235px}.demo-caption{font-size:14px;min-height:82px}.demo-tools{align-items:flex-start}}
+
+.demo-viewport{position:relative}
+.demo-bubble{position:absolute;bottom:14px;left:16px;right:16px;padding:13px 16px;border:1px solid #9b763c;border-radius:12px;background:#fff5dc;color:#563d1c;font-size:15px;line-height:1.55;box-shadow:0 3px 9px #57472d19;transform-origin:50% 100%}
+.demo-bubble:before{content:&quot;&quot;;position:absolute;top:-7px;left:38px;width:12px;height:12px;border-left:1px solid #9b763c;border-top:1px solid #9b763c;background:#fff5dc;transform:rotate(45deg)}
+@media(max-width:480px){.demo-bubble{left:9px;right:9px;bottom:8px;padding:9px 12px;font-size:13px}}
+
+.demo-scene{animation:none}
+.demo-title-word{display:inline-block}
+.demo-scene .demo-stage,.demo-scene .lede,.demo-scene .demo-tools{will-change:auto}
+@media(prefers-reduced-motion:reduce){.demo-title-word{transform:none!important}}
+
+/* A single elapsed-time sequence drives every animation. */
+.scene,.scene *{animation:none!important;transition:none!important}
+.motion-word{display:inline-block}
+.motion-character{display:inline}
+.scene h1,.scene h2{letter-spacing:-.04em}
+.note,.demo-bubble{transform-origin:50% 100%}
+.scene [style*=&quot;visibility: hidden&quot;]{pointer-events:none}
+
+.practice-list{margin-top:20px}
+.practice-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(230px,1.7fr);align-items:center;gap:18px;padding:13px 0;border-bottom:1px dashed #c4cdbd}
+.practice-row:last-child{border-bottom:0}
+.practice-name{font-size:18px}
+.practice-options{display:flex;align-items:center;gap:22px}
+.practice-choice{position:relative;display:inline-block;min-width:110px;padding:7px 8px;text-align:center;font-size:17px}
+.crayon-circle{position:absolute;pointer-events:none;left:-9%;top:-16%;width:118%;height:132%;overflow:visible}
+.crayon-circle path{fill:none;stroke:#b75f2d;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.crayon-circle path:nth-child(2){stroke-width:2.6;opacity:.55}
+.crayon-circle path:nth-child(3){stroke-width:1.7;opacity:.4}
+.practice-result{display:flex;gap:20px;align-items:center;font-size:17px}
+.practice-result strong{color:#a4492c}
+@media(max-width:480px){.practice-row{grid-template-columns:94px minmax(0,1fr);gap:8px;padding:12px 0}.practice-name{font-size:14px}.practice-options{gap:7px}.practice-choice{min-width:0;flex:1;padding:7px 2px;font-size:12px}.practice-result{font-size:13px;gap:7px;flex-wrap:wrap}}
+
+
+.substitute-method{margin-top:14px}
+.substitute-method .demo-stage{margin-top:9px}
+.amount-only-demo .demo-viewport{height:155px}
+@media(max-width:480px){.amount-only-demo .demo-viewport{height:112px}}
+
+
+.sheetFoot a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+.sheetFoot .folio{flex:none}
+.amount-only-demo .demo-tools .ctrl{margin-left:auto}
+.brand svg{flex:none}
+.mast{flex:none;white-space:nowrap}
+
+.upload-sheet{margin:16px 0 0;border:1px solid #aab9aa;border-radius:6px;background:#fffef8}
+.upload-sheet figcaption{padding:8px 12px;background:#e6eee0;border-radius:6px 6px 0 0;font-size:13px;font-weight:800}
+.upload-window{position:relative;overflow:hidden;height:clamp(148px,22vw,240px);border-radius:0 0 6px 6px;background:#fffef8}
+.upload-sheet table{position:absolute;left:0;top:0;min-width:735px;width:100%;border-collapse:collapse;line-height:1.4;font-size:12px;font-variant-numeric:tabular-nums;transform-origin:top left}
+.upload-window[data-focus=&quot;F&quot;] tr &gt; :nth-child(6),
+.upload-window[data-focus=&quot;E&quot;] tr &gt; :nth-child(5){background:#f7ead0;color:#443522}
+.upload-sheet td,.upload-sheet th{padding:7px 6px;border-right:1px solid #cbd2c8;border-bottom:1px solid #cbd2c8;text-align:center;white-space:nowrap}
+.upload-sheet tr&gt;*:last-child{border-right:0}
+.upload-sheet tbody tr:last-child td{border-bottom:0}
+.upload-sheet .upload-columns td{padding-block:3px;background:#f0f2ea;color:var(--muted);font-size:10px}
+.upload-sheet th{background:#eaf0e4}
+.upload-sheet th span{display:block;margin-top:3px;color:#3c594e;font-size:10px;font-weight:500}
+.amount-method p+p{margin-top:7px}
+.lesson-popover{position:relative;border:1px solid #ad8550;border-radius:8px;padding:10px 14px;background:#fff5dc;color:#563d1c;box-shadow:0 3px 9px #57472d19}
+.lesson-popover::before{content:&quot;&quot;;position:absolute;top:-6px;left:29px;width:10px;height:10px;border-top:1px solid #ad8550;border-left:1px solid #ad8550;background:inherit;transform:rotate(45deg)}
+.lesson-popover h3{margin:0 0 4px;color:#8b4226;font-size:14px}
+.lesson-popover p,.lesson-popover ol{font-size:14px}
+.substitute-condition{width:fit-content;max-width:100%;transform-origin:left center}
+.exemption-example{margin:5px 14px 14px;padding:clamp(16px,3vw,27px)}
+.exemption-example h3{font-size:clamp(17px,2vw,22px);margin-bottom:8px}
+.exemption-example p{font-size:clamp(16px,2vw,21px);line-height:1.7}
+.exemption-example strong{color:#8b4226}
+.exemption-review .demo-viewport{height:clamp(74px,11vw,126px)}
+.exemption-review #exempt-fields{clip-path:url(#exempt-review-clip)}
+.exemption-review .demo-caption{display:none}
+@media(max-width:480px){.substitute-condition{transform-origin:center center}.exemption-example{margin-inline:9px}}
+.upload-cautions{display:grid;align-items:start;margin-top:12px}
+.upload-cautions .lesson-popover{grid-area:1/1}
+.upload-cautions ol{margin:0;padding-left:1.5em}
+.upload-cautions li+li{margin-top:3px}
+.upload-cautions li::marker{color:var(--orange);font-weight:700}
+
+.category-details p+p{margin-top:7px}
+.substitute-condition{font-size:clamp(16px,1.8vw,20px)!important;font-weight:800;line-height:1.6}
+.demo-tools .ctrl:only-child{margin-left:auto}
+.example-limit{display:grid;gap:4px;margin:12px 0;padding:12px;border-radius:5px;background:#e8eddb;font-size:16px}
+.example-total{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed #ad8550;padding-top:9px;margin-top:9px!important;font-size:15px!important}
+.example-total strong{white-space:nowrap}
+.example-allocation p{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin:4px 0}
+.exemption-example .example-result{margin-top:10px;font-size:16px}
+.exemption-example .example-result{font-weight:700}
+@media(max-width:480px){.example-limit{font-size:14px}.example-total{font-size:13px!important;gap:6px}.example-allocation p{font-size:13px;gap:6px}}
+
+.allowance-chips{display:flex;flex-wrap:wrap;gap:7px 10px}
+.allowance-chips&gt;span{position:relative;isolation:isolate;display:inline-block;border:0;background:none;border-radius:0;padding:6px 10px;color:#633a1c;font-weight:800;transform-origin:center}
+.allowance-chips&gt;span::before{content:&quot;&quot;;position:absolute;inset:9px 0 3px;background:#f1d58e;z-index:-1;clip-path:polygon(2% 10%,17% 5%,33% 12%,51% 3%,70% 10%,95% 0,100% 16%,98% 90%,79% 96%,54% 88%,29% 100%,5% 92%,0 76%)}
+#sound[aria-pressed=&quot;true&quot;]{background:#e4eddb;border-color:#708966}
+.combined-scene h2{font-size:clamp(22px,2.4vw,31px)}
+.combined-calculation{margin-top:18px;padding:18px 22px}
+.combined-calculation h3{font-size:19px;margin-bottom:12px}
+.combined-allowances p{display:flex;justify-content:space-between;gap:15px;margin:7px 0;padding-bottom:7px;border-bottom:1px dashed #cfb98f}
+.combined-allowances span{font-size:12px;text-align:right}
+.combined-limit{margin:14px 0 7px;font-size:16px!important}
+.combined-meter{height:48px;display:flex;border:1px solid #a1b395;border-radius:5px;overflow:hidden;background:#eef1df;color:#32533a;font-size:13px}
+.combined-meter&gt;div{width:25%;display:grid;place-items:center;text-align:center;background:#bdd1b3;transform-origin:left;font-weight:800}
+.combined-meter&gt;span{flex:1;display:grid;place-items:center}
+#combined-math{margin-top:12px;font-size:18px;font-weight:700}
+#combined-explanation{margin-top:10px;font-size:15px;line-height:1.8}
+.combined-entry{margin-top:16px}
+.combined-budget{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:#e6efdf;border:1px solid #aabb9e;padding:11px 13px;font-size:15px;line-height:1.8;border-radius:5px}
+.combined-budget&gt;span{flex:1 1 330px}
+.combined-budget strong{color:#94401f;margin-left:auto;text-align:right}
+.combined-entry h3{font-size:20px;margin:12px 0 0}
+.combined-entry .demo-stage{margin-top:10px}
+.combined-input-note{margin-top:12px;font-size:16px;line-height:1.7}
+.combined-summary{margin-top:20px}
+.combined-summary h3{font-size:21px}
+.combined-summary table{width:100%;border-collapse:collapse;background:#fffef8;font-size:15px}
+.combined-summary th,.combined-summary td{padding:12px 8px;border-bottom:1px dashed #b9c5ad;text-align:right}
+.combined-summary th:first-child{text-align:left}
+.combined-summary small{display:block;color:#596d51;font-weight:500}
+.combined-total{background:#e3eddd;font-weight:800}
+.combined-summary&gt;p{margin-top:14px;font-size:16px}
+@media(max-width:480px){.combined-calculation{padding:13px}.combined-allowances p{gap:8px}.combined-allowances strong{font-size:13px}.combined-allowances span{font-size:11px;max-width:90px}.combined-meter{font-size:11px;height:55px}.combined-meter&gt;div{width:30%}#combined-math{font-size:16px}.combined-entry h3{font-size:18px}.combined-summary table{font-size:13px}.combined-summary th,.combined-summary td{padding:10px 4px}.combined-input-note{font-size:14px}.combined-budget{font-size:13px}.combined-budget strong{margin-left:0;text-align:left}}
+
+/* Approved summary, gauge entries and QR resource scene. */
+.limit-gauge{margin-top:24px;margin-bottom:20px}
+.gauge-heading{display:flex;gap:12px;justify-content:space-between;align-items:baseline;font-size:15px}.gauge-heading&gt;strong{font-size:20px}.gauge-total{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.gauge-track{height:45px;margin-top:12px;display:flex;background:#e9e9de;border:1px solid #9fb193;border-radius:6px;overflow:hidden}
+.gauge-segment{display:grid;place-items:center;flex:none;min-width:0;overflow:hidden;font-size:14px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gauge-research{background:#45674e;color:#fffdf4;width:25%}.gauge-cover{background:#b5cba6;color:#183f36}.gauge-senior{background:#e9bc78;color:#503115}
+.gauge-ticks{display:flex;justify-content:space-between;font-size:11px;margin-top:5px;color:#52664e}
+.gauge-legend{display:flex;flex-wrap:wrap;gap:7px 20px;margin-top:13px;font-size:12px;color:#3a5141}.gauge-legend span{display:flex;gap:6px;align-items:center}.gauge-legend i{width:10px;height:10px;display:inline-block;border:1px solid #8d9e82;border-radius:2px;flex:none}.gauge-legend .a{background:#45674e}.gauge-legend .b{background:#b5cba6}.gauge-legend .c{background:#e9bc78}
+
+.registered-marker{position:relative;isolation:isolate;display:inline-block;padding:2px 7px;color:#633a1c;font-weight:800}.registered-marker::before{content:&quot;&quot;;position:absolute;inset:6px 0 2px;background:#f1d58e;z-index:-1;clip-path:polygon(2% 10%,17% 5%,33% 12%,51% 3%,70% 10%,95% 0,100% 16%,98% 90%,79% 96%,54% 88%,29% 100%,5% 92%,0 76%)}
+
+.combined-scene&gt;.combined-summary{margin-top:0}
+.combined-summary h3{font-size:20px;margin:22px 0 14px}
+.combined-summary table{margin-top:12px}
+.combined-entry{margin-top:0}.combined-entry h3{margin:0;font-size:20px}.combined-entry .limit-gauge{margin-top:23px;margin-bottom:19px}
+.resource-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(220px,.9fr);align-items:center;gap:clamp(18px,3vw,32px);margin-top:22px}
+.resource-copy .lede{font-size:16px;line-height:1.85;margin:0}
+.resource-program{font-size:clamp(22px,2.3vw,29px);letter-spacing:-.025em;line-height:1.5;margin:22px 0 0}
+.resource-hint{font-size:14px;color:var(--muted);margin-top:16px}.resource-hint strong{color:var(--ink)}
+.resource-qr-panel{margin:0;min-width:0;text-align:center}
+.resource-scan-caption{font-size:14px;font-weight:800;line-height:1.7;margin-bottom:9px}
+.resource-qr-link{display:block;width:100%;max-width:280px;margin:auto;background:#fff}
+.resource-qr-link svg{display:block;width:100%;height:auto}
+.resource-destination{display:block;font-size:11px;color:var(--ink);font-weight:700;line-height:1.8;margin-top:10px;overflow-wrap:anywhere;text-underline-offset:3px}
+.resource-qr-panel figcaption{font-size:11px;color:var(--muted);margin-top:3px}
+@media(max-width:600px){.gauge-heading{gap:8px}.gauge-heading&gt;strong{font-size:17px}.gauge-total{font-size:12px}.gauge-segment{font-size:11px}.gauge-track{height:39px}.gauge-legend{font-size:11px;gap:7px 11px}.combined-entry h3{font-size:18px}.resource-layout{grid-template-columns:1fr;gap:24px}.resource-copy .lede{font-size:15px}.resource-program{font-size:24px}.resource-qr-panel{border-top:1px dashed var(--line);padding-top:18px}.resource-qr-link{max-width:260px}.resource-destination{font-size:12px}}
+ .lesson-popover[style*=&quot;visibility: hidden&quot;] *{visibility:hidden!important} &lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;&lt;div class=&quot;frame&quot; style=&quot;max-width:none;padding:0 0 12px&quot;&gt;
+
+&lt;div class=&quot;layout&quot; style=&quot;margin-top:0&quot;&gt;&lt;aside&gt;&lt;div class=&quot;index&quot;&gt;CONTENTS / 09&lt;/div&gt;&lt;h2&gt;학습 순서&lt;/h2&gt;&lt;nav id=&quot;chapters&quot; aria-label=&quot;학습 순서&quot;&gt;&lt;/nav&gt;&lt;/aside&gt;&lt;main&gt;&lt;div class=&quot;sheet&quot;&gt;&lt;div class=&quot;sheetHead&quot;&gt;&lt;span&gt;급여 업무 편 &lt;b class=&quot;badge&quot;&gt;FIELD NOTES&lt;/b&gt;&lt;/span&gt;&lt;span class=&quot;folio&quot; id=&quot;folio&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;section class=&quot;scene&quot; data-name=&quot;학습 안내&quot; data-seconds=&quot;12&quot;&gt;&lt;div class=&quot;cover&quot;&gt;&lt;div&gt;&lt;div class=&quot;eyebrow&quot;&gt;LESSON 01 · 학습 안내&lt;/div&gt;&lt;h1&gt;급여외 수당&lt;br&gt; &lt;span class=&quot;underline&quot;&gt;등록하기&lt;/span&gt;&lt;/h1&gt;&lt;p class=&quot;intro&quot;&gt;에듀파인에서 지급한 수당, 나이스에는 얼마를 어떻게 입력할까요?&lt;/p&gt;&lt;/div&gt;
+&lt;svg class=&quot;art&quot; viewBox=&quot;0 0 320 300&quot; role=&quot;img&quot; aria-label=&quot;체크 표시와 연필을 그린 수당 등록 노트&quot;&gt;&lt;g fill=&quot;none&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;ellipse cx=&quot;158&quot; cy=&quot;250&quot; rx=&quot;103&quot; ry=&quot;10&quot; fill=&quot;#e8e7d7&quot;/&gt;&lt;g transform=&quot;rotate(-7 145 150)&quot; stroke=&quot;#294c3c&quot; stroke-width=&quot;2.8&quot;&gt;&lt;path d=&quot;M61 53q0-5 6-5l146 2q6 0 6 6l-2 191q0 5-5 5l-148-2q-5 0-5-5z&quot; fill=&quot;#acc2a4&quot;/&gt;&lt;path d=&quot;m68 56 142 2-1 183-144 1z&quot; fill=&quot;#fffdf3&quot;/&gt;&lt;path d=&quot;M111 49v-6q0-3 4-3h16q-1-11 10-11t11 11h16q4 0 4 4v12l-60 1z&quot; fill=&quot;#e5b176&quot;/&gt;&lt;circle cx=&quot;141&quot; cy=&quot;38&quot; r=&quot;3&quot; fill=&quot;#fffbe9&quot;/&gt;&lt;path d=&quot;m86 83 77 1m-76 10 45 1&quot; stroke-width=&quot;4&quot;/&gt;&lt;path d=&quot;m87 117 15 1-1 16-16-1zM85 151l16 1-1 16-16-1zM84 185l16 1-1 15-16-1z&quot; fill=&quot;#e5edda&quot;/&gt;&lt;path d=&quot;m87 122 5 6 15-18m-21 46 5 5 15-17&quot; stroke=&quot;#386749&quot; stroke-width=&quot;3.8&quot;/&gt;&lt;path d=&quot;m114 123 65 2m-66 32 55 1m-56 33 66 2&quot; stroke=&quot;#7b8c78&quot;/&gt;&lt;/g&gt;&lt;g transform=&quot;rotate(30 227 154)&quot; stroke=&quot;#354c3d&quot; stroke-width=&quot;2.6&quot;&gt;&lt;path d=&quot;M220 77q7-5 14 0v124l-7 22-8-22z&quot; fill=&quot;#e9a45e&quot;/&gt;&lt;path d=&quot;m219 201 15 0-7 22z&quot; fill=&quot;#f5dfba&quot;/&gt;&lt;path d=&quot;m224 215 6 0-3 8z&quot; fill=&quot;#354c3d&quot;/&gt;&lt;path d=&quot;m220 88 14 0m-7 6v99&quot;/&gt;&lt;path d=&quot;M220 77v-9q7-6 14 0v9z&quot; fill=&quot;#cc795e&quot;/&gt;&lt;/g&gt;&lt;path d=&quot;m251 66 10-11m-6 24 15-4M49 179l-12-4&quot; stroke=&quot;#a76f43&quot; stroke-width=&quot;3&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;section class=&quot;scene&quot; hidden data-name=&quot;등록 대상&quot; data-seconds=&quot;18&quot;&gt;&lt;div class=&quot;eyebrow&quot;&gt;LESSON 02 · 등록 대상&lt;/div&gt;&lt;h2&gt;어떤 지급 내역을 등록할까요?&lt;/h2&gt;&lt;div class=&quot;resource&quot;&gt;&lt;p class=&quot;lede&quot;&gt;정해진 날 지급하는 급여 외에 &lt;strong&gt;나이스에 등록되지 않은 수당을 받은 내역&lt;/strong&gt;이 있을 경우, 나이스에 등록해야 합니다.&lt;/p&gt;&lt;/div&gt;&lt;/section&gt;
+
+&lt;section class=&quot;scene&quot; hidden data-name=&quot;수당 구분&quot; data-seconds=&quot;21&quot;&gt;&lt;div class=&quot;eyebrow&quot;&gt;LESSON 03 · 수당 구분&lt;/div&gt;&lt;h2&gt;수당의 성격에 따라 입력 내용이 달라져요&lt;/h2&gt;&lt;div class=&quot;rows&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;strong&gt;과세수당&lt;/strong&gt;&lt;span&gt;지급한 금액 전액을 나이스에 입력합니다.&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;strong&gt;비과세수당&lt;/strong&gt;
+&lt;div class=&quot;category-details&quot;&gt;
+  &lt;p class=&quot;allowance-chips&quot;&gt;&lt;span&gt;교원연구비&lt;/span&gt;&lt;span&gt;결보강수당&lt;/span&gt;&lt;span&gt;수석교사 연구활동비&lt;/span&gt;&lt;/p&gt;
+  &lt;p&gt;월 합산 20만 원 이하는 전액 비과세로 등록합니다.&lt;/p&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;strong&gt;근로소득이 아닌 경우&lt;/strong&gt;&lt;span&gt;업무추진비, 출장비 등은 급여외 수당 입력 대상에서 제외합니다.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=&quot;note&quot;&gt;참고 · 정액급식비는 월 20만 원까지 별도로 비과세입니다.&lt;/p&gt;&lt;/section&gt;
+
+&lt;section class=&quot;scene practice-scene&quot; hidden data-name=&quot;수당 성격 구분하기&quot; id=&quot;classification-practice&quot;&gt;
+&lt;div class=&quot;eyebrow&quot;&gt;LESSON 04 · 수당 성격 구분하기&lt;/div&gt;
+&lt;h2&gt;수당 성격을 구분해 봐요&lt;/h2&gt;
+&lt;div class=&quot;practice-list&quot;&gt;
+
+&lt;div class=&quot;practice-row&quot; data-answer=&quot;tax&quot;&gt;
+&lt;strong class=&quot;practice-name&quot;&gt;방과후 수당&lt;/strong&gt;
+&lt;div class=&quot;practice-options&quot;&gt;
+&lt;span class=&quot;practice-choice correct-choice&quot;&gt;과세수당&lt;svg class=&quot;crayon-circle&quot; viewBox=&quot;0 0 160 66&quot; aria-hidden=&quot;true&quot;&gt;
+&lt;path d=&quot;M145 33C151 54 106 62 65 59C30 57 9 50 13 30C17 9 55 5 96 9C122 10 145 17 145 33C145 45 129 54 112 56&quot;/&gt;
+&lt;path d=&quot;M144 36C148 56 102 61 62 57C29 55 11 47 15 29C20 10 59 7 97 11C126 13 142 21 144 36&quot;/&gt;
+&lt;path d=&quot;M141 34C148 52 109 59 67 56C33 54 15 47 17 31C20 12 56 9 95 12C122 14 140 20 141 34&quot;/&gt;
+&lt;/svg&gt;&lt;/span&gt;
+&lt;span class=&quot;practice-choice &quot;&gt;비과세수당&lt;/span&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;practice-row&quot; data-answer=&quot;tax&quot;&gt;
+&lt;strong class=&quot;practice-name&quot;&gt;키다리선생님&lt;/strong&gt;
+&lt;div class=&quot;practice-options&quot;&gt;
+&lt;span class=&quot;practice-choice correct-choice&quot;&gt;과세수당&lt;svg class=&quot;crayon-circle&quot; viewBox=&quot;0 0 160 66&quot; aria-hidden=&quot;true&quot;&gt;
+&lt;path d=&quot;M145 33C151 54 106 62 65 59C30 57 9 50 13 30C17 9 55 5 96 9C122 10 145 17 145 33C145 45 129 54 112 56&quot;/&gt;
+&lt;path d=&quot;M144 36C148 56 102 61 62 57C29 55 11 47 15 29C20 10 59 7 97 11C126 13 142 21 144 36&quot;/&gt;
+&lt;path d=&quot;M141 34C148 52 109 59 67 56C33 54 15 47 17 31C20 12 56 9 95 12C122 14 140 20 141 34&quot;/&gt;
+&lt;/svg&gt;&lt;/span&gt;
+&lt;span class=&quot;practice-choice &quot;&gt;비과세수당&lt;/span&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;practice-row&quot; data-answer=&quot;exempt&quot;&gt;
+&lt;strong class=&quot;practice-name&quot;&gt;결보강수당&lt;/strong&gt;
+&lt;div class=&quot;practice-options&quot;&gt;
+&lt;span class=&quot;practice-choice &quot;&gt;과세수당&lt;/span&gt;
+&lt;span class=&quot;practice-choice correct-choice&quot;&gt;비과세수당&lt;svg class=&quot;crayon-circle&quot; viewBox=&quot;0 0 160 66&quot; aria-hidden=&quot;true&quot;&gt;
+&lt;path d=&quot;M145 33C151 54 106 62 65 59C30 57 9 50 13 30C17 9 55 5 96 9C122 10 145 17 145 33C145 45 129 54 112 56&quot;/&gt;
+&lt;path d=&quot;M144 36C148 56 102 61 62 57C29 55 11 47 15 29C20 10 59 7 97 11C126 13 142 21 144 36&quot;/&gt;
+&lt;path d=&quot;M141 34C148 52 109 59 67 56C33 54 15 47 17 31C20 12 56 9 95 12C122 14 140 20 141 34&quot;/&gt;
+&lt;/svg&gt;&lt;/span&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;practice-row&quot; data-answer=&quot;tax&quot;&gt;
+&lt;strong class=&quot;practice-name&quot;&gt;교문지도수당&lt;/strong&gt;
+&lt;div class=&quot;practice-options&quot;&gt;
+&lt;span class=&quot;practice-choice correct-choice&quot;&gt;과세수당&lt;svg class=&quot;crayon-circle&quot; viewBox=&quot;0 0 160 66&quot; aria-hidden=&quot;true&quot;&gt;
+&lt;path d=&quot;M145 33C151 54 106 62 65 59C30 57 9 50 13 30C17 9 55 5 96 9C122 10 145 17 145 33C145 45 129 54 112 56&quot;/&gt;
+&lt;path d=&quot;M144 36C148 56 102 61 62 57C29 55 11 47 15 29C20 10 59 7 97 11C126 13 142 21 144 36&quot;/&gt;
+&lt;path d=&quot;M141 34C148 52 109 59 67 56C33 54 15 47 17 31C20 12 56 9 95 12C122 14 140 20 141 34&quot;/&gt;
+&lt;/svg&gt;&lt;/span&gt;
+&lt;span class=&quot;practice-choice &quot;&gt;비과세수당&lt;/span&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;practice-row practice-exclusion&quot;&gt;
+&lt;strong class=&quot;practice-name&quot;&gt;직책급&lt;/strong&gt;
+&lt;div class=&quot;practice-result&quot;&gt;&lt;span&gt;근로소득 아님&lt;/span&gt;&lt;strong&gt;입력 대상 아님&lt;/strong&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;section class=&quot;scene&quot; hidden data-name=&quot;나이스 등록&quot; data-seconds=&quot;26&quot;&gt;&lt;div class=&quot;eyebrow&quot;&gt;LESSON 05 · 나이스 등록&lt;/div&gt;&lt;h2&gt;대상별 급여 메뉴에서 등록해요&lt;/h2&gt;&lt;div class=&quot;path&quot; aria-label=&quot;공무원 메뉴 경로&quot;&gt;&lt;b&gt;공무원급여&lt;/b&gt; → &lt;b&gt;수당관리&lt;/b&gt; → &lt;b&gt;급여외수당관리&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;path&quot; aria-label=&quot;교육공무직 메뉴 경로&quot;&gt;&lt;b&gt;교육공무직급여&lt;/b&gt; → &lt;b&gt;수당관리&lt;/b&gt; → &lt;b&gt;급여외 수당&lt;/b&gt;&lt;/div&gt;&lt;div class=&quot;cards&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;span class=&quot;small&quot;&gt;방법 01&lt;/span&gt;&lt;h3&gt;개인별 등록&lt;/h3&gt;&lt;p&gt;&lt;b&gt;등록&lt;/b&gt;을 누르고 해당 직원의 수당 내역을 입력합니다.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;card tint&quot;&gt;&lt;span class=&quot;small&quot;&gt;방법 02&lt;/span&gt;&lt;h3&gt;파일로 일괄 등록&lt;/h3&gt;&lt;p&gt;&lt;b&gt;파일반영 → 샘플내려받기&lt;/b&gt;를 누릅니다. 내려받은 샘플을 엑셀에서 작성한 뒤 &lt;b&gt;파일반영&lt;/b&gt;을 눌러 업로드합니다.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;
+
+&lt;section class=&quot;scene demo-scene&quot; hidden data-name=&quot;과세 수당 시연&quot; data-seconds=&quot;50&quot; id=&quot;entry-demo&quot;&gt;
+&lt;div class=&quot;eyebrow&quot;&gt;LESSON 06 · 과세 수당 시연&lt;/div&gt;
+&lt;h2&gt;방과후교실로 10만 원의 급여를 받은 교사의 급여외 수당 입력 방법&lt;/h2&gt;
+&lt;div class=&quot;demo-stage&quot;&gt;
+&lt;div class=&quot;demo-bar&quot;&gt;&lt;strong&gt;급여외 수당 등록 · 입력 예시&lt;/strong&gt;&lt;span id=&quot;demo-count&quot;&gt;전체 화면&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;demo-viewport&quot;&gt;
+&lt;svg id=&quot;demo-form&quot; viewBox=&quot;0 0 1000 290&quot; role=&quot;img&quot; aria-label=&quot;급여외 수당 등록 입력 화면 일러스트&quot;&gt;
+&lt;rect x=&quot;1&quot; y=&quot;18&quot; width=&quot;998&quot; height=&quot;254&quot; rx=&quot;5&quot; fill=&quot;#fffef9&quot; stroke=&quot;#9bac96&quot; stroke-width=&quot;1.5&quot;/&gt;
+&lt;path d=&quot;M1 18H120V272H1ZM500 18H620V222H500Z&quot; fill=&quot;#e9eee3&quot;/&gt;
+&lt;path d=&quot;M0 69H1000M0 120H1000M0 171H1000M0 222H1000&quot; stroke=&quot;#d1d9ca&quot; fill=&quot;none&quot;/&gt;
+&lt;g class=&quot;form-label&quot; text-anchor=&quot;middle&quot;&gt;
+&lt;text x=&quot;60&quot; y=&quot;49&quot;&gt;금액&lt;/text&gt;&lt;text x=&quot;560&quot; y=&quot;49&quot;&gt;비과세금액&lt;/text&gt;
+&lt;text x=&quot;60&quot; y=&quot;100&quot;&gt;비과세구분&lt;/text&gt;&lt;text x=&quot;560&quot; y=&quot;100&quot;&gt;지급일자&lt;/text&gt;
+&lt;text x=&quot;60&quot; y=&quot;151&quot;&gt;수당코드&lt;/text&gt;&lt;text x=&quot;560&quot; y=&quot;151&quot;&gt;수당명&lt;/text&gt;
+&lt;text x=&quot;60&quot; y=&quot;202&quot;&gt;지급기관&lt;/text&gt;&lt;text x=&quot;60&quot; y=&quot;253&quot;&gt;사유&lt;/text&gt;
+&lt;/g&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;130&quot; y=&quot;27&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;630&quot; y=&quot;27&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;130&quot; y=&quot;78&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;630&quot; y=&quot;78&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-inactive&quot; x=&quot;130&quot; y=&quot;129&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect x=&quot;384&quot; y=&quot;129&quot; width=&quot;80&quot; height=&quot;33&quot; rx=&quot;5&quot; fill=&quot;#55765b&quot;/&gt;
+&lt;text x=&quot;424&quot; y=&quot;152&quot; text-anchor=&quot;middle&quot; font-size=&quot;17&quot; fill=&quot;white&quot;&gt;찾기&lt;/text&gt;
+&lt;rect class=&quot;form-inactive&quot; x=&quot;630&quot; y=&quot;129&quot; width=&quot;355&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;130&quot; y=&quot;180&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;130&quot; y=&quot;231&quot; width=&quot;855&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;path d=&quot;m350 91 7 6 7-6m-14 102 7 6 7-6&quot; stroke=&quot;#71836b&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot;/&gt;
+&lt;g class=&quot;form-value&quot;&gt;
+&lt;text id=&quot;demo-amount&quot; x=&quot;356&quot; y=&quot;50&quot; text-anchor=&quot;end&quot;&gt;0&lt;/text&gt;
+&lt;text id=&quot;demo-exempt&quot; x=&quot;856&quot; y=&quot;50&quot; text-anchor=&quot;end&quot;&gt;0&lt;/text&gt;
+&lt;text id=&quot;demo-category&quot; x=&quot;140&quot; y=&quot;101&quot;&gt;&lt;/text&gt;
+&lt;text id=&quot;demo-date&quot; x=&quot;640&quot; y=&quot;101&quot;&gt;&lt;/text&gt;
+&lt;text x=&quot;140&quot; y=&quot;203&quot;&gt;중학교&lt;/text&gt;
+&lt;text id=&quot;demo-reason&quot; x=&quot;140&quot; y=&quot;254&quot;&gt;&lt;/text&gt;
+&lt;/g&gt;
+&lt;rect id=&quot;demo-highlight&quot; class=&quot;demo-focus&quot; x=&quot;126&quot; y=&quot;23&quot; width=&quot;248&quot; height=&quot;41&quot; rx=&quot;7&quot; visibility=&quot;hidden&quot;/&gt;
+&lt;/svg&gt;
+&lt;/div&gt;
+&lt;div class=&quot;demo-caption&quot; aria-live=&quot;polite&quot;&gt;&lt;b id=&quot;demo-step&quot;&gt;입력 전&lt;/b&gt;&lt;span id=&quot;demo-description&quot;&gt;전체 입력 화면을 확인합니다. 지급기관은 중학교로 표시합니다.&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;demo-tools&quot;&gt;&lt;button class=&quot;ctrl&quot; id=&quot;demo-replay&quot;&gt;이 장면 다시 보기&lt;/button&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class=&quot;scene demo-scene combined-scene&quot; hidden data-name=&quot;비과세 수당 시연&quot; id=&quot;combined-demo&quot;&gt;
+&lt;div class=&quot;eyebrow&quot;&gt;LESSON 07 · 비과세 수당 시연&lt;/div&gt;
+&lt;div class=&quot;combined-summary&quot; id=&quot;combined-summary&quot;&gt;&lt;h2&gt;교원연구비 5만 원, 결보강수당 10만 원,&lt;br&gt;수석교사 연구활동비 20만 원을 받는 경우&lt;/h2&gt;
+ &lt;h3&gt;월 비과세금액 합계 확인&lt;/h3&gt;
+ &lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;수당&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;지급액&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;비과세금액&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+ &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;교원연구비 &lt;small&gt;&lt;span class=&quot;registered-marker&quot;&gt;나이스 기반영&lt;/span&gt;&lt;/small&gt;&lt;/th&gt;&lt;td&gt;5만 원&lt;/td&gt;&lt;td&gt;5만 원&lt;/td&gt;&lt;/tr&gt;
+ &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;결보강수당&lt;/th&gt;&lt;td&gt;10만 원&lt;/td&gt;&lt;td&gt;10만 원&lt;/td&gt;&lt;/tr&gt;
+ &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;수석교사 연구활동비&lt;/th&gt;&lt;td&gt;20만 원&lt;/td&gt;&lt;td&gt;5만 원&lt;/td&gt;&lt;/tr&gt;
+ &lt;tr class=&quot;combined-total&quot;&gt;&lt;th scope=&quot;row&quot;&gt;합계&lt;/th&gt;&lt;td&gt;35만 원&lt;/td&gt;&lt;td&gt;20만 원&lt;/td&gt;&lt;/tr&gt;
+ &lt;/tbody&gt;&lt;/table&gt;
+ &lt;p&gt;수석교사 연구활동비의 나머지 &lt;strong&gt;15만 원은 비과세금액에서 제외&lt;/strong&gt;합니다.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;combined-entry&quot; id=&quot;combined-entry&quot; hidden&gt;
+&lt;h2&gt;교원연구비 5만 원을 먼저 반영하고&lt;br&gt;남은 한도에 맞춰 입력해요&lt;/h2&gt;
+&lt;div class=&quot;limit-gauge&quot;&gt;&lt;div class=&quot;gauge-heading&quot;&gt;&lt;strong&gt;월 비과세 한도 20만 원&lt;/strong&gt;&lt;span class=&quot;gauge-total&quot; id=&quot;gauge-total&quot;&gt;5만 원 / 20만 원&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;gauge-track&quot; id=&quot;gauge-track&quot; role=&quot;progressbar&quot; aria-label=&quot;월 비과세 한도 사용액&quot; aria-valuemin=&quot;0&quot; aria-valuemax=&quot;20&quot; aria-valuenow=&quot;5&quot;&gt;&lt;div class=&quot;gauge-segment gauge-research&quot;&gt;5만 원&lt;/div&gt;&lt;div class=&quot;gauge-segment gauge-cover&quot; id=&quot;gauge-cover&quot; style=&quot;width:0%&quot;&gt;&lt;span&gt;10만 원&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;gauge-segment gauge-senior&quot; id=&quot;gauge-senior&quot; style=&quot;width:0%&quot;&gt;&lt;span&gt;5만 원&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;gauge-ticks&quot;&gt;&lt;span&gt;0&lt;/span&gt;&lt;span&gt;5만 원&lt;/span&gt;&lt;span&gt;10만 원&lt;/span&gt;&lt;span&gt;15만 원&lt;/span&gt;&lt;span&gt;20만 원&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;gauge-legend&quot;&gt;&lt;span&gt;&lt;i class=&quot;a&quot;&gt;&lt;/i&gt;교원연구비 5만 원 · 나이스 기반영&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;b&quot;&gt;&lt;/i&gt;결보강수당 10만 원&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;c&quot;&gt;&lt;/i&gt;수석교사 연구활동비 5만 원&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;h3 id=&quot;combined-entry-title&quot;&gt;1. 결보강수당 10만 원 입력&lt;/h3&gt;
+&lt;div class=&quot;demo-stage&quot;&gt;&lt;div class=&quot;demo-bar&quot;&gt;&lt;strong&gt;급여외 수당 등록&lt;/strong&gt;&lt;span id=&quot;combined-count&quot;&gt;전체 화면&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;demo-viewport&quot;&gt;&lt;svg id=&quot;combined-form&quot; viewBox=&quot;0 0 1000 290&quot; role=&quot;img&quot; aria-label=&quot;급여외 수당 등록 입력 화면 일러스트&quot;&gt;
+&lt;rect x=&quot;1&quot; y=&quot;18&quot; width=&quot;998&quot; height=&quot;254&quot; rx=&quot;5&quot; fill=&quot;#fffef9&quot; stroke=&quot;#9bac96&quot; stroke-width=&quot;1.5&quot;/&gt;
+&lt;path d=&quot;M1 18H120V272H1ZM500 18H620V222H500Z&quot; fill=&quot;#e9eee3&quot;/&gt;
+&lt;path d=&quot;M0 69H1000M0 120H1000M0 171H1000M0 222H1000&quot; stroke=&quot;#d1d9ca&quot; fill=&quot;none&quot;/&gt;
+&lt;g class=&quot;form-label&quot; text-anchor=&quot;middle&quot;&gt;
+&lt;text x=&quot;60&quot; y=&quot;49&quot;&gt;금액&lt;/text&gt;&lt;text x=&quot;560&quot; y=&quot;49&quot;&gt;비과세금액&lt;/text&gt;
+&lt;text x=&quot;60&quot; y=&quot;100&quot;&gt;비과세구분&lt;/text&gt;&lt;text x=&quot;560&quot; y=&quot;100&quot;&gt;지급일자&lt;/text&gt;
+&lt;text x=&quot;60&quot; y=&quot;151&quot;&gt;수당코드&lt;/text&gt;&lt;text x=&quot;560&quot; y=&quot;151&quot;&gt;수당명&lt;/text&gt;
+&lt;text x=&quot;60&quot; y=&quot;202&quot;&gt;지급기관&lt;/text&gt;&lt;text x=&quot;60&quot; y=&quot;253&quot;&gt;사유&lt;/text&gt;
+&lt;/g&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;130&quot; y=&quot;27&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;630&quot; y=&quot;27&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;130&quot; y=&quot;78&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;630&quot; y=&quot;78&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-inactive&quot; x=&quot;130&quot; y=&quot;129&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect x=&quot;384&quot; y=&quot;129&quot; width=&quot;80&quot; height=&quot;33&quot; rx=&quot;5&quot; fill=&quot;#55765b&quot;/&gt;
+&lt;text x=&quot;424&quot; y=&quot;152&quot; text-anchor=&quot;middle&quot; font-size=&quot;17&quot; fill=&quot;white&quot;&gt;찾기&lt;/text&gt;
+&lt;rect class=&quot;form-inactive&quot; x=&quot;630&quot; y=&quot;129&quot; width=&quot;355&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;130&quot; y=&quot;180&quot; width=&quot;240&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;rect class=&quot;form-box&quot; x=&quot;130&quot; y=&quot;231&quot; width=&quot;855&quot; height=&quot;33&quot; rx=&quot;4&quot;/&gt;
+&lt;path d=&quot;m350 91 7 6 7-6m-14 102 7 6 7-6&quot; stroke=&quot;#71836b&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot;/&gt;
+&lt;g class=&quot;form-value&quot;&gt;
+&lt;text id=&quot;combined-amount&quot; x=&quot;356&quot; y=&quot;50&quot; text-anchor=&quot;end&quot;&gt;0&lt;/text&gt;
+&lt;text id=&quot;combined-exempt&quot; x=&quot;856&quot; y=&quot;50&quot; text-anchor=&quot;end&quot;&gt;0&lt;/text&gt;
+&lt;text id=&quot;combined-category&quot; x=&quot;140&quot; y=&quot;101&quot;&gt;&lt;/text&gt;
+&lt;text id=&quot;combined-date&quot; x=&quot;640&quot; y=&quot;101&quot;&gt;&lt;/text&gt;
+&lt;text x=&quot;140&quot; y=&quot;203&quot;&gt;중학교&lt;/text&gt;
+&lt;text id=&quot;combined-reason&quot; x=&quot;140&quot; y=&quot;254&quot;&gt;&lt;/text&gt;
+&lt;/g&gt;
+&lt;rect id=&quot;combined-highlight&quot; class=&quot;demo-focus&quot; fill=&quot;none&quot; style=&quot;fill:none&quot; x=&quot;126&quot; y=&quot;23&quot; width=&quot;248&quot; height=&quot;41&quot; rx=&quot;7&quot; visibility=&quot;hidden&quot;/&gt;
+&lt;/svg&gt;&lt;/div&gt;&lt;div class=&quot;demo-caption&quot;&gt;&lt;b id=&quot;combined-step&quot;&gt;입력 전&lt;/b&gt;&lt;span id=&quot;combined-description&quot;&gt;전체 화면을 확인한 뒤 항목별로 입력합니다.&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;div class=&quot;demo-tools&quot;&gt;&lt;button class=&quot;ctrl&quot; id=&quot;combined-replay&quot;&gt;이 장면 다시 보기&lt;/button&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;section class=&quot;scene&quot; hidden data-name=&quot;파일반영 방법&quot; id=&quot;upload-demo&quot;&gt;
+  &lt;div class=&quot;eyebrow&quot;&gt;LESSON 08 · 파일반영 방법&lt;/div&gt;
+  &lt;h2&gt;파일반영 양식 작성하기&lt;/h2&gt;
+  &lt;figure class=&quot;upload-sheet&quot;&gt;
+    &lt;figcaption&gt;급여외 수당 파일반영 양식 예시&lt;/figcaption&gt;
+    &lt;div class=&quot;upload-window&quot;&gt;
+      &lt;table aria-label=&quot;급여외 수당 양식 예시 표&quot;&gt;
+        &lt;thead&gt;
+          &lt;tr aria-hidden=&quot;true&quot; class=&quot;upload-columns&quot;&gt;&lt;td&gt;A&lt;/td&gt;&lt;td&gt;B&lt;/td&gt;&lt;td&gt;C&lt;/td&gt;&lt;td&gt;D&lt;/td&gt;&lt;td&gt;E&lt;/td&gt;&lt;td&gt;F&lt;/td&gt;&lt;td&gt;G&lt;/td&gt;&lt;td&gt;H&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;
+            &lt;th scope=&quot;col&quot;&gt;성명&lt;/th&gt;
+            &lt;th scope=&quot;col&quot;&gt;주민등록번호&lt;/th&gt;
+            &lt;th scope=&quot;col&quot;&gt;지급일자&lt;/th&gt;
+            &lt;th scope=&quot;col&quot;&gt;수당액&lt;/th&gt;
+            &lt;th scope=&quot;col&quot;&gt;비과세금액&lt;/th&gt;
+            &lt;th scope=&quot;col&quot;&gt;비과세구분&lt;span&gt;1 그밖의 비과세&lt;br&gt;2 연구활동비과세&lt;/span&gt;&lt;/th&gt;
+            &lt;th scope=&quot;col&quot;&gt;사유&lt;/th&gt;
+            &lt;th scope=&quot;col&quot;&gt;소득구분코드&lt;span&gt;1 방과후소득&lt;br&gt;2 방과후소득 외&lt;/span&gt;&lt;/th&gt;
+          &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+          &lt;tr&gt;&lt;td&gt;예시 교원 A&lt;/td&gt;&lt;td&gt;******-*******&lt;/td&gt;&lt;td&gt;20261212&lt;/td&gt;&lt;td&gt;100000&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;방과후학교 강사비&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;예시 교원 B&lt;/td&gt;&lt;td&gt;******-*******&lt;/td&gt;&lt;td&gt;20261212&lt;/td&gt;&lt;td&gt;250000&lt;/td&gt;&lt;td&gt;200000&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;연구활동비&lt;/td&gt;&lt;td&gt;2&lt;/td&gt;&lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+  &lt;/figure&gt;
+  &lt;div class=&quot;upload-cautions&quot;&gt;
+    &lt;aside class=&quot;lesson-popover&quot; id=&quot;upload-format&quot; aria-label=&quot;셀 형식 주의사항&quot;&gt;
+      &lt;h3&gt;주의사항&lt;/h3&gt;
+      &lt;p&gt;각 셀의 형식에 주의하세요.&lt;/p&gt;
+    &lt;/aside&gt;
+    &lt;aside class=&quot;lesson-popover&quot; id=&quot;upload-category&quot; aria-label=&quot;F열 비과세구분&quot;&gt;
+      &lt;h3&gt;F열 · 비과세구분&lt;/h3&gt;
+      &lt;ol&gt;
+        &lt;li&gt;&lt;strong&gt;그밖의 비과세&lt;/strong&gt;는 과세 대상 내역일 때 입력합니다.&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;연구활동비과세&lt;/strong&gt;는 비과세 대상일 때 입력합니다.&lt;/li&gt;
+      &lt;/ol&gt;
+    &lt;/aside&gt;
+    &lt;aside class=&quot;lesson-popover&quot; id=&quot;upload-exempt&quot; aria-label=&quot;E열 비과세금액&quot;&gt;
+      &lt;h3&gt;E열 · 비과세금액&lt;/h3&gt;
+      &lt;p&gt;비과세 내역의 월 단위 합산액이 &lt;strong&gt;20만 원을 넘으면&lt;/strong&gt;, 비과세금액에서 20만 원 초과분을 제외하세요.&lt;/p&gt;
+    &lt;/aside&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class=&quot;scene resource-qr-scene&quot; hidden data-name=&quot;매크로 이용하기&quot; id=&quot;resource-scene&quot;&gt;
+&lt;div class=&quot;eyebrow&quot;&gt;LESSON 09 · 매크로 이용하기&lt;/div&gt;&lt;h2&gt;매크로 이용하기&lt;/h2&gt;
+&lt;div class=&quot;resource-layout&quot;&gt;&lt;div class=&quot;resource-copy&quot;&gt;
+&lt;p class=&quot;lede&quot;&gt;파일을 반영할 때는 셀 서식 때문에 오류가 날 수 있습니다. 에듀파인 지출결의 자료를 정리할 때 아래 도구를 활용하세요.&lt;/p&gt;
+&lt;h3 class=&quot;resource-program&quot;&gt;에듀파인 지출결의&lt;br&gt;자료 추출 프로그램&lt;/h3&gt;
+&lt;p class=&quot;resource-hint&quot;&gt;&lt;strong&gt;클릭.서울 자동화 프로그램&lt;/strong&gt;에서 찾아보세요.&lt;/p&gt;&lt;a class=&quot;action&quot; href=&quot;https://click.seoul.kr/program.html&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; style=&quot;margin-top:18px&quot;&gt;자동화 프로그램 열기 ↗&lt;/a&gt;&lt;/div&gt;
+&lt;figure class=&quot;resource-qr-panel&quot;&gt;&lt;p class=&quot;resource-scan-caption&quot;&gt;휴대전화 카메라로&lt;br&gt;QR코드를 스캔하세요&lt;/p&gt;&lt;a class=&quot;resource-qr-link&quot; href=&quot;https://click.seoul.kr/program.html&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; aria-label=&quot;클릭.서울 자동화 프로그램&quot;&gt;&lt;svg id=&quot;resource-qr&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 37 37&quot; role=&quot;img&quot; aria-label=&quot;클릭.서울 자동화 프로그램 QR코드&quot; shape-rendering=&quot;crispEdges&quot;&gt;&lt;rect width=&quot;37&quot; height=&quot;37&quot; fill=&quot;#fff&quot;/&gt;&lt;path d=&quot;M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM21 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM23 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM21 7h1v1h-1zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM14 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM32 13h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM32 17h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM31 19h1v1h-1zM4 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM4 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM4 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM24 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM31 23h1v1h-1zM4 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM30 24h1v1h-1zM31 24h1v1h-1zM32 24h1v1h-1zM12 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM32 27h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM29 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM31 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM17 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM24 31h1v1h-1zM27 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM28 32h1v1h-1zM30 32h1v1h-1z&quot; fill=&quot;#000&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;&lt;a class=&quot;resource-destination&quot; href=&quot;https://click.seoul.kr/program.html&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;click.seoul.kr/program.html&lt;/a&gt;&lt;figcaption&gt;클릭.서울 자동화 프로그램&lt;/figcaption&gt;&lt;/figure&gt;
+&lt;/div&gt;&lt;/section&gt;
+&lt;span id=&quot;page&quot; hidden&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;player&quot;&gt;&lt;div aria-hidden=&quot;true&quot; class=&quot;tracks&quot; id=&quot;tracks&quot;&gt;&lt;/div&gt;&lt;div class=&quot;controls&quot;&gt;&lt;button class=&quot;action&quot; id=&quot;play&quot;&gt;&lt;/button&gt;&lt;button class=&quot;ctrl&quot; id=&quot;sound&quot; aria-pressed=&quot;false&quot; title=&quot;팝업 효과음을 켜거나 끕니다&quot;&gt;효과음 켜기&lt;/button&gt;&lt;span class=&quot;time&quot; id=&quot;time&quot;&gt;&lt;/span&gt;&lt;button class=&quot;ctrl push&quot; id=&quot;prev&quot;&gt;‹ 이전&lt;/button&gt;&lt;button class=&quot;ctrl&quot; id=&quot;next&quot;&gt;다음 ›&lt;/button&gt;&lt;button class=&quot;ctrl&quot; id=&quot;again&quot;&gt;↺ 다시재생&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/main&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+const $ = id =&gt; document.getElementById(id);
+const slides = [...document.querySelectorAll(&#x27;.scene&#x27;)];
+const reducedMotion = matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;);
+const pad = number =&gt; String(number).padStart(2, &#x27;0&#x27;);
+const clock = milliseconds =&gt; {
+  const seconds = Math.floor(milliseconds / 1000);
+  return Math.floor(seconds / 60) + &#x27;:&#x27; + pad(seconds % 60);
+};
+const clamp = value =&gt; Math.min(1, Math.max(0, value));
+const easeOut = value =&gt; 1 - Math.pow(1 - value, 3);
+const finalHold = 2000;
+const playbackStretch = 1.5;
+const splitCache = new WeakMap();
+
+// Keep inline emphasis and line breaks while splitting by whitespace.
+function splitText(element, characters = false) {
+  if (splitCache.has(element)) return splitCache.get(element);
+  const label = element.textContent.replace(/\s+/g, &#x27; &#x27;).trim();
+  element.setAttribute(&#x27;aria-label&#x27;, label);
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  const pieces = [];
+  for (const node of nodes) {
+    const fragment = document.createDocumentFragment();
+    const parts = characters ? Array.from(node.textContent) : node.textContent.split(/(\s+)/);
+    for (const part of parts) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        fragment.append(document.createTextNode(part));
+        continue;
+      }
+      const span = document.createElement(&#x27;span&#x27;);
+      span.className = characters ? &#x27;motion-character&#x27; : &#x27;motion-word&#x27;;
+      span.setAttribute(&#x27;aria-hidden&#x27;, &#x27;true&#x27;);
+      span.textContent = part;
+      fragment.append(span);
+      pieces.push(span);
+    }
+    node.replaceWith(fragment);
+  }
+  splitCache.set(element, pieces);
+  return pieces;
+}
+
+class SceneSequence {
+  constructor(scene) {
+    this.scene = scene;
+    this.events = [];
+    this.resets = [];
+    this.prepared = new WeakSet();
+    this.duration = 0;
+  }
+
+  add(name, duration, apply) {
+    const event = { name, start: this.duration, duration, apply };
+    this.events.push(event);
+    this.duration += duration;
+    return event;
+  }
+
+  prepare(element) {
+    if (this.prepared.has(element)) return;
+    this.prepared.add(element);
+    this.resets.push(() =&gt; {
+      element.style.opacity = &#x27;0&#x27;;
+      element.style.visibility = &#x27;hidden&#x27;;
+      element.style.transform = &#x27;none&#x27;;
+    });
+  }
+
+  reveal(element, name, duration = 600, direction = &#x27;up&#x27;) {
+    this.prepare(element);
+    return this.add(name, duration, progress =&gt; {
+      const eased = easeOut(progress);
+      const distance = reducedMotion.matches ? 0 : 32 * (1 - eased);
+      let x = 0;
+      let y = 0;
+      if (direction === &#x27;right&#x27;) x = distance;
+      if (direction === &#x27;down&#x27;) y = -distance;
+      if (direction === &#x27;up&#x27;) y = distance;
+      element.style.visibility = &#x27;visible&#x27;;
+      element.style.opacity = String(reducedMotion.matches ? 1 : eased);
+      element.style.transform = &#x27;translate(&#x27; + x + &#x27;px,&#x27; + y + &#x27;px)&#x27;;
+    });
+  }
+
+  blink(element, count = 3, name = &#x27;blink&#x27;) {
+    this.prepare(element);
+    element.dataset.blinkCount = count;
+    return this.add(name, count * 550, progress =&gt; {
+      element.style.visibility = &#x27;visible&#x27;;
+      const pulse = Math.pow(Math.sin(progress * count * Math.PI), 2);
+      element.style.opacity = String(reducedMotion.matches ? 1 : 1 - 0.85 * pulse);
+    });
+  }
+
+  spring(element, count = 2, name = &#x27;spring&#x27;) {
+    element.dataset.springCount = count;
+    return this.add(name, count * 700, progress =&gt; {
+      const phase = progress === 1 ? 1 : (progress * count) % 1;
+      const spring = reducedMotion.matches ? 0 :
+        Math.sin(phase * Math.PI * 3) * Math.pow(1 - phase, 2);
+      element.style.transform =
+        &#x27;translateY(&#x27; + (-12 * spring) + &#x27;px) scale(&#x27; + (1 + 0.055 * spring) + &#x27;)&#x27;;
+    });
+  }
+
+  words(element, name, perWord = 230) {
+    const words = splitText(element);
+    for (const [index, word] of words.entries()) {
+      this.reveal(word, name + &#x27; word &#x27; + (index + 1), perWord);
+      word.dataset.revealStart = this.events[this.events.length - 1].start;
+    }
+  }
+
+  typewriter(element, name, duration, { byWord = false } = {}) {
+    const pieces = splitText(element, !byWord);
+    for (const piece of pieces) this.prepare(piece);
+    return this.add(name, duration, progress =&gt; {
+      const visibleCount = Math.floor(progress * pieces.length);
+      pieces.forEach((piece, index) =&gt; {
+        piece.style.visibility = index &lt; visibleCount ? &#x27;visible&#x27; : &#x27;hidden&#x27;;
+        piece.style.opacity = &#x27;1&#x27;;
+      });
+    });
+  }
+
+  hold(duration, name = &#x27;reading pause&#x27;) {
+    return this.add(name, duration, () =&gt; {});
+  }
+
+  render(time) {
+    if (this.lastTime === undefined || time &lt; this.lastTime) {
+      for (const reset of this.resets) reset();
+      for (const event of this.events) event.lastProgress = -1;
+    }
+    for (const event of this.events) {
+      if (time &lt; event.start) break;
+      const progress = event.duration ? clamp((time - event.start) / event.duration) : 1;
+      if (event.lastProgress !== progress) {
+        event.apply(progress);
+        event.lastProgress = progress;
+      }
+    }
+    this.lastTime = time;
+  }
+
+  finish() {
+    const stretch = this.scene.dataset.name === &#x27;학습 안내&#x27; ? 1 : playbackStretch;
+    for (const event of this.events) {
+      event.start *= stretch;
+      event.duration *= stretch;
+    }
+    this.duration *= stretch;
+    this.scene.dataset.animationEnd = this.duration;
+    this.scene.dataset.seconds = (this.duration + finalHold) / 1000;
+    // The scene length is derived from its completed sequence plus the final hold.
+    return this;
+  }
+}
+
+function headingSequence(sequence) {
+  sequence.blink(sequence.scene.querySelector(&#x27;.eyebrow&#x27;), 3, &#x27;lesson blink&#x27;);
+  sequence.words(sequence.scene.querySelector(&#x27;h2&#x27;), &#x27;heading&#x27;);
+}
+
+function overviewSequence(sequence) {
+  const scene = sequence.scene;
+  const underline = scene.querySelector(&#x27;.underline&#x27;);
+  sequence.resets.push(() =&gt; underline.style.setProperty(&#x27;--underline-progress&#x27;, &#x27;0&#x27;));
+  sequence.words(scene.querySelector(&#x27;h1&#x27;), &#x27;cover title&#x27;, 350);
+  sequence.add(&#x27;title underline&#x27;, 550, progress =&gt; {
+    underline.style.setProperty(&#x27;--underline-progress&#x27;, String(easeOut(progress)));
+  });
+  sequence.reveal(scene.querySelector(&#x27;.art&#x27;), &#x27;cover illustration&#x27;, 500);
+  sequence.typewriter(scene.querySelector(&#x27;.intro&#x27;), &#x27;cover typewriter&#x27;, 7000 - sequence.duration);
+}
+
+function targetSequence(sequence) {
+  headingSequence(sequence);
+  const panel = sequence.scene.querySelector(&#x27;.resource&#x27;);
+  sequence.reveal(panel, &#x27;green panel slide&#x27;, 650);
+  sequence.words(panel.querySelector(&#x27;p&#x27;), &#x27;target explanation&#x27;, 145);
+}
+
+function categorySequence(sequence) {
+  headingSequence(sequence);
+  sequence.scene.querySelectorAll(&#x27;.row&#x27;).forEach((row, index) =&gt; {
+    sequence.reveal(row, &#x27;category &#x27; + (index + 1) + &#x27; slide&#x27;, 550, &#x27;right&#x27;);
+    const label = row.querySelector(&#x27;:scope &gt; strong&#x27;);
+    sequence.words(label, &#x27;category label&#x27;, 180);
+    const details = row.lastElementChild;
+    if (details.querySelector(&#x27;.allowance-chips&#x27;)) {
+      details.querySelectorAll(&#x27;.allowance-chips &gt; span&#x27;).forEach((chip, index) =&gt; {
+        sequence.prepare(chip);
+        const pop = (name) =&gt; sequence.add(name, 850, progress =&gt; {
+          const scale = reducedMotion.matches ? 1 : progress === 1 ? 1 :
+            1 - Math.exp(-5.5*progress)*Math.cos(progress*3*Math.PI)*.32;
+          chip.style.visibility = &#x27;visible&#x27;;
+          chip.style.opacity = String(easeOut(progress));
+          chip.style.transform = &#x27;scale(&#x27;+scale+&#x27;)&#x27;;
+        });
+        pop(&#x27;allowance popup &#x27; + (index+1));
+        sequence.hold(450, &#x27;read allowance &#x27; + (index+1));
+        sequence.add(&#x27;allowance hide &#x27; + (index+1), 300, progress =&gt; {
+          chip.style.opacity = String(1-progress);
+          chip.style.transform = reducedMotion.matches ? &#x27;none&#x27; : &#x27;scale(&#x27;+(1-.15*progress)+&#x27;)&#x27;;
+        });
+        pop(&#x27;allowance reappear &#x27; + (index+1));
+      });
+      sequence.words(details.querySelector(&#x27;p:last-child&#x27;), &#x27;monthly exemption explanation&#x27;, 180);
+    } else sequence.words(details, &#x27;category explanation&#x27;, 130);
+  });
+  const note = sequence.scene.querySelector(&#x27;.note&#x27;);
+  sequence.reveal(note, &#x27;meal allowance reference&#x27;, 550, &#x27;right&#x27;);
+  sequence.spring(note, 2);
+}
+
+
+function classificationSequence(sequence) {
+  headingSequence(sequence);
+  sequence.scene.querySelectorAll(&#x27;.practice-row&#x27;).forEach((row,index)=&gt;{
+    sequence.reveal(row,&#x27;classification row &#x27;+(index+1)+&#x27; slide&#x27;,550,&#x27;right&#x27;);
+    sequence.words(row.querySelector(&#x27;.practice-name&#x27;),&#x27;allowance name &#x27;+(index+1),230);
+    const options=row.querySelector(&#x27;.practice-options&#x27;);
+    if(options){
+      options.querySelectorAll(&#x27;.practice-choice&#x27;).forEach(choice=&gt;{
+        sequence.reveal(choice,&#x27;classification choice slide&#x27;,350,&#x27;down&#x27;);
+      });
+      // The requested thinking interval stays exactly 1.5 seconds after speed scaling.
+      sequence.hold(1500/playbackStretch,&#x27;classification think 1.5 seconds&#x27;);
+      const paths=[...row.querySelectorAll(&#x27;.crayon-circle path&#x27;)];
+      const lengths=paths.map(path=&gt;path.getTotalLength());
+      paths.forEach((path,i)=&gt;{
+        path.style.strokeDasharray=String(lengths[i]);
+      });
+      sequence.resets.push(()=&gt;{
+        paths.forEach((path,i)=&gt;path.style.strokeDashoffset=String(lengths[i]));
+      });
+      sequence.add(&#x27;crayon answer circle &#x27;+(index+1),950,progress=&gt;{
+        paths.forEach((path,i)=&gt;{
+          path.style.strokeDashoffset=String(lengths[i]*(1-easeOut(progress)));
+        });
+      });
+      sequence.hold(400,&#x27;read classification answer&#x27;);
+    }else{
+      const result=row.querySelector(&#x27;.practice-result&#x27;);
+      sequence.reveal(result.querySelector(&#x27;span&#x27;),&#x27;not employment income slide&#x27;,550,&#x27;right&#x27;);
+      sequence.reveal(result.querySelector(&#x27;strong&#x27;),&#x27;not an input target slide&#x27;,550,&#x27;right&#x27;);
+    }
+  });
+}
+
+function registrationSequence(sequence) {
+  const scene = sequence.scene;
+  headingSequence(sequence);
+  scene.querySelectorAll(&#x27;.path&#x27;).forEach((path, index) =&gt; {
+    sequence.reveal(path, &#x27;menu path &#x27; + (index + 1) + &#x27; slide&#x27;, 550, &#x27;right&#x27;);
+    for (const node of [...path.childNodes]) {
+      if (node.nodeType === Node.TEXT_NODE &amp;&amp; node.textContent.includes(&#x27;→&#x27;)) {
+        const arrow = document.createElement(&#x27;span&#x27;);
+        arrow.className = &#x27;path-arrow&#x27;;
+        arrow.textContent = &#x27;→&#x27;;
+        arrow.setAttribute(&#x27;aria-hidden&#x27;, &#x27;true&#x27;);
+        node.replaceWith(arrow);
+      }
+    }
+    for (const part of path.children) {
+      sequence.reveal(part, part.classList.contains(&#x27;path-arrow&#x27;) ? &#x27;menu arrow slide&#x27; : &#x27;menu button&#x27;,
+        300, part.classList.contains(&#x27;path-arrow&#x27;) ? &#x27;right&#x27; : &#x27;down&#x27;);
+    }
+    const destination = path.querySelector(&#x27;b:last-child&#x27;);
+    const label = document.createElement(&#x27;span&#x27;);
+    label.textContent = destination.textContent;
+    destination.replaceChildren(label);
+    sequence.blink(label, 3, &#x27;menu destination text blink&#x27;);
+  });
+  scene.querySelectorAll(&#x27;.card&#x27;).forEach((card, index) =&gt; {
+    sequence.reveal(card, &#x27;registration method &#x27; + (index + 1) + &#x27; drop&#x27;, 600, &#x27;down&#x27;);
+    sequence.hold(1650, &#x27;read registration method&#x27;);
+  });
+}
+
+const fullView = [0, 0, 1000, 290];
+const demoFields = [
+  { key: &#x27;amount&#x27;, label: &#x27;01 · 금액&#x27;, view: [0, 2, 470, 160], box: [126, 23, 248, 41] },
+  { key: &#x27;exempt&#x27;, label: &#x27;02 · 비과세금액&#x27;, view: [500, 2, 490, 160], box: [626, 23, 248, 41] },
+  { key: &#x27;category&#x27;, label: &#x27;03 · 비과세구분&#x27;, view: [0, 53, 470, 160], box: [126, 74, 248, 41] },
+  { key: &#x27;date&#x27;, label: &#x27;04 · 지급일자&#x27;, view: [500, 53, 490, 160], box: [626, 74, 248, 41] },
+  { key: &#x27;reason&#x27;, label: &#x27;05 · 사유&#x27;, view: [0, 185, 800, 130], box: [126, 227, 863, 41] }
+];
+
+function demoSequence(sequence, prefix, { isExempt = false, amountOnly = false } = {}) {
+  const element = suffix =&gt; $(prefix + &#x27;-&#x27; + suffix);
+  const values = amountOnly ? { amount: &#x27;50000&#x27;, exempt: &#x27;50000&#x27;, category: &#x27;연구활동비과세&#x27; } : isExempt ? {
+    amount: &#x27;400000&#x27;,
+    exempt: &#x27;200000&#x27;,
+    category: &#x27;연구활동비과세&#x27;,
+    date: &#x27;2026-12-12&#x27;,
+    reason: &#x27;2026학년도 12월 수석교사 연구활동비&#x27;
+  } : {
+    amount: &#x27;100000&#x27;,
+    exempt: &#x27;0&#x27;,
+    category: &#x27;그밖의비과세&#x27;,
+    date: &#x27;2026-12-12&#x27;,
+    reason: &#x27;2026학년도 12월 방과후교실 수당&#x27;
+  };
+  const overview = amountOnly ? [0, 14, 1000, 110] : fullView;
+  const fields = amountOnly ? demoFields.slice(0, 3).map((field, index) =&gt; ({
+    ...field,
+    view: index === 2 ? [0, 65, 420, 59] : [index * 500, 14, 420, 59]
+  })) : demoFields;
+  const form = element(&#x27;form&#x27;);
+  const highlight = element(&#x27;highlight&#x27;);
+  const bubble = isExempt ? element(&#x27;bubble&#x27;) : null;
+  const describe = (label, text, count) =&gt; {
+    element(&#x27;step&#x27;).textContent = label;
+    element(&#x27;description&#x27;).textContent = text;
+    element(&#x27;count&#x27;).textContent = count;
+    form.setAttribute(&#x27;aria-label&#x27;, &#x27;급여외 수당 입력 시연. &#x27; + text);
+  };
+  sequence.resets.push(() =&gt; {
+    form.setAttribute(&#x27;viewBox&#x27;, overview.join(&#x27; &#x27;));
+    highlight.setAttribute(&#x27;visibility&#x27;, &#x27;hidden&#x27;);
+    if (bubble) bubble.hidden = true;
+    for (const field of fields) {
+      element(field.key).textContent = field.key === &#x27;amount&#x27; || field.key === &#x27;exempt&#x27; ? &#x27;0&#x27; : &#x27;&#x27;;
+    }
+    if (amountOnly) {
+      describe(&#x27;입력 전&#x27;, &#x27;금액, 비과세금액과 비과세구분을 차례대로 입력합니다.&#x27;, &#x27;입력 항목&#x27;);
+    } else {
+      const introduction = isExempt ? &#x27;전체 입력 화면을 확인합니다.&#x27; :
+        &#x27;전체 입력 화면을 확인합니다. 지급기관은 중학교로 표시합니다.&#x27;;
+      describe(&#x27;입력 전&#x27;, introduction, &#x27;전체 화면&#x27;);
+    }
+  });
+
+  headingSequence(sequence);
+  if (amountOnly) {
+    sequence.reveal(sequence.scene.querySelector(&#x27;.substitute-method&#x27;), &#x27;entry method card slide&#x27;, 550, &#x27;right&#x27;);
+    const condition = sequence.scene.querySelector(&#x27;.substitute-condition&#x27;);
+    sequence.prepare(condition);
+    condition.dataset.popCount = &#x27;2&#x27;;
+    sequence.add(&#x27;monthly limit text pop&#x27;, 1520, progress =&gt; {
+      progress = progress === 1 ? 1 : (progress * 2) % 1;
+      const peakAt = 0.29;
+      const pulse = progress &lt; peakAt ? easeOut(progress / peakAt) :
+        1 - easeOut((progress - peakAt) / (1 - peakAt));
+      const scale = reducedMotion.matches ? 1 : 1 + pulse * 0.39;
+      condition.style.visibility = &#x27;visible&#x27;;
+      condition.style.opacity = String(Math.min(1, progress * 6));
+      condition.style.transform = &#x27;scale(&#x27; + scale + &#x27;)&#x27;;
+    });
+  } else {
+    const introduction = sequence.scene.querySelector(&#x27;.lede&#x27;);
+    if (introduction) sequence.words(introduction, &#x27;demo introduction&#x27;, 130);
+  }
+  sequence.reveal(sequence.scene.querySelector(&#x27;.demo-stage&#x27;), &#x27;demo panel slide&#x27;, 650);
+  sequence.reveal(sequence.scene.querySelector(&#x27;.demo-tools&#x27;), &#x27;demo controls slide&#x27;, 400);
+  sequence.hold(1000, &#x27;full form overview&#x27;);
+
+  let previousView = overview;
+  fields.forEach((field, index) =&gt; {
+    const fromView = previousView;
+    const value = values[field.key];
+    const description = field.key === &#x27;category&#x27; ?
+      &#x27;비과세구분에서 &#x27; + value + &#x27;를 선택합니다.&#x27; :
+      (field.key === &#x27;reason&#x27; ? &#x27;사유에 &#x27; : field.key === &#x27;date&#x27; ? &#x27;지급일자에 &#x27; :
+        field.key === &#x27;exempt&#x27; ? &#x27;비과세금액에 &#x27; : &#x27;금액에 &#x27;) + value + &#x27;을 입력합니다.&#x27;;
+
+    sequence.add(&#x27;focus &#x27; + field.key, 800, progress =&gt; {
+      if (bubble) bubble.hidden = true;
+      describe(field.label, description, (index + 1) + &#x27; / &#x27; + fields.length);
+      const eased = easeOut(progress);
+      const view = reducedMotion.matches ? overview :
+        field.view.map((value, coordinate) =&gt;
+          fromView[coordinate] + (value - fromView[coordinate]) * eased);
+      form.setAttribute(&#x27;viewBox&#x27;, view.join(&#x27; &#x27;));
+      highlight.setAttribute(&#x27;visibility&#x27;, &#x27;visible&#x27;);
+      [&#x27;x&#x27;, &#x27;y&#x27;, &#x27;width&#x27;, &#x27;height&#x27;].forEach((key, coordinate) =&gt; {
+        highlight.setAttribute(key, field.box[coordinate]);
+      });
+    });
+    const characters = Array.from(value);
+    const duration = field.key === &#x27;category&#x27; ? 350 :
+      field.key === &#x27;reason&#x27; ? characters.length * 120 :
+      field.key === &#x27;date&#x27; ? characters.length * 190 :
+      Math.max(500, characters.length * 300);
+    sequence.add(&#x27;input &#x27; + field.key, duration, progress =&gt; {
+      const count = field.key === &#x27;category&#x27; ?
+        (progress === 1 ? characters.length : 0) :
+        Math.floor(progress * characters.length);
+      element(field.key).textContent = characters.slice(0, count).join(&#x27;&#x27;);
+    });
+    if (amountOnly &amp;&amp; field.key === &#x27;exempt&#x27;) {
+      sequence.blink(element(&#x27;exempt&#x27;), 3, &#x27;exempt amount text blink&#x27;);
+    }
+    if ((isExempt || amountOnly) &amp;&amp; field.key === &#x27;category&#x27;) {
+      sequence.blink(element(&#x27;category&#x27;), 3, &#x27;research category text blink&#x27;);
+    }
+    if (isExempt &amp;&amp; field.key === &#x27;exempt&#x27;) {
+      sequence.add(&#x27;show exemption bubble&#x27;, 0, () =&gt; { bubble.hidden = false; });
+      sequence.reveal(bubble, &#x27;exemption bubble entrance&#x27;, 450);
+      sequence.spring(bubble, 3, &#x27;exemption bubble three springs&#x27;);
+    }
+    sequence.hold(350, &#x27;read entered &#x27; + field.key);
+    previousView = field.view;
+  });
+
+  const lastView = previousView;
+  sequence.add(&#x27;return to full form&#x27;, 800, progress =&gt; {
+    if (bubble) bubble.hidden = true;
+    const amounts = &#x27;금액 &#x27; + values.amount + &#x27; · 비과세금액 &#x27; + values.exempt;
+    const summary = amountOnly ? amounts + &#x27; · &#x27; + values.category + &#x27;를 확인합니다.&#x27; :
+      amounts + &#x27; · &#x27; + values.category + &#x27; · &#x27; + values.date + &#x27; · 사유를 확인합니다.&#x27;;
+    describe(&#x27;입력 내용 확인&#x27;, summary, amountOnly ? &#x27;입력 항목&#x27; : &#x27;전체 화면&#x27;);
+    highlight.setAttribute(&#x27;visibility&#x27;, &#x27;hidden&#x27;);
+    const eased = easeOut(progress);
+    const view = reducedMotion.matches ? overview : overview.map((value, coordinate) =&gt;
+      lastView[coordinate] + (value - lastView[coordinate]) * eased);
+    form.setAttribute(&#x27;viewBox&#x27;, view.join(&#x27; &#x27;));
+  });
+
+  if (isExempt) {
+    const exemptField = fields.find(field =&gt; field.key === &#x27;exempt&#x27;);
+    const closeup = [500, 18, 391, 51];
+    const stage = sequence.scene.querySelector(&#x27;.demo-stage&#x27;);
+    const example = element(&#x27;example&#x27;);
+    sequence.resets.push(() =&gt; {
+      stage.classList.remove(&#x27;exemption-review&#x27;);
+      example.hidden = true;
+    });
+    sequence.hold(900, &#x27;read completed entry&#x27;);
+    sequence.add(&#x27;review exemption amount zoom&#x27;, 800, progress =&gt; {
+      const eased = reducedMotion.matches ? 1 : easeOut(progress);
+      const view = closeup.map((position, index) =&gt;
+        overview[index] + (position - overview[index]) * eased);
+      form.setAttribute(&#x27;viewBox&#x27;, view.join(&#x27; &#x27;));
+      [&#x27;x&#x27;, &#x27;y&#x27;, &#x27;width&#x27;, &#x27;height&#x27;].forEach((key, index) =&gt; highlight.setAttribute(key, exemptField.box[index]));
+      highlight.setAttribute(&#x27;visibility&#x27;, &#x27;visible&#x27;);
+    });
+    sequence.add(&#x27;isolate exemption amount&#x27;, 0, () =&gt; {
+      stage.classList.add(&#x27;exemption-review&#x27;);
+      describe(&#x27;월 합산 예시&#x27;, &#x27;월 합산 예시의 비과세금액을 계산합니다.&#x27;, &#x27;월 합산 예시&#x27;);
+      element(&#x27;exempt&#x27;).textContent = &#x27;&#x27;;
+      example.hidden = false;
+    });
+    sequence.reveal(example, &#x27;exemption example popup&#x27;, 290);
+    sequence.spring(example, 1, &#x27;exemption example bounce&#x27;);
+    const limit = example.querySelector(&#x27;.example-limit&#x27;);
+    sequence.reveal(limit, &#x27;monthly exemption limit&#x27;, 550, &#x27;down&#x27;);
+    sequence.hold(1300, &#x27;read monthly exemption limit&#x27;);
+    example.querySelectorAll(&#x27;.example-allocation p&#x27;).forEach((row, index) =&gt; {
+      sequence.reveal(row, &#x27;allocate exemption &#x27; + (index + 1), 500, &#x27;right&#x27;);
+      sequence.hold(750, &#x27;read exemption allocation &#x27; + (index + 1));
+    });
+    sequence.reveal(example.querySelector(&#x27;.example-total&#x27;), &#x27;allocation totals slide&#x27;, 550, &#x27;right&#x27;);
+    sequence.hold(1300, &#x27;read allocation totals&#x27;);
+    sequence.words(example.querySelector(&#x27;.example-result&#x27;), &#x27;research exemption result&#x27;, 170);
+    sequence.add(&#x27;enter monthly example result&#x27;, 1500, progress =&gt; {
+      element(&#x27;exempt&#x27;).textContent = &#x27;50000&#x27;.slice(0, Math.floor(progress * 5));
+    });
+    sequence.hold(4000, &#x27;read exemption example&#x27;);
+  }
+}
+
+function combinedExemptionSequence(sequence) {
+ const summary=$(&#x27;combined-summary&#x27;),entry=$(&#x27;combined-entry&#x27;);
+ const form=$(&#x27;combined-form&#x27;),focus=$(&#x27;combined-highlight&#x27;),stage=entry.querySelector(&#x27;.demo-stage&#x27;),title=$(&#x27;combined-entry-title&#x27;);
+ const cover=$(&#x27;gauge-cover&#x27;),senior=$(&#x27;gauge-senior&#x27;),track=$(&#x27;gauge-track&#x27;);
+ const items=[
+  {title:&#x27;1. 결보강수당 10만 원 입력&#x27;,amount:&#x27;100000&#x27;,exempt:&#x27;100000&#x27;,reason:&#x27;2026학년도 12월 결보강수당&#x27;,initial:5,added:10,key:&#x27;cover&#x27;},
+  {title:&#x27;2. 수석교사 연구활동비 20만 원 입력&#x27;,amount:&#x27;200000&#x27;,exempt:&#x27;50000&#x27;,reason:&#x27;2026학년도 12월 수석교사 연구활동비&#x27;,initial:15,added:5,key:&#x27;senior&#x27;}
+ ];
+ function setGauge(item,progress){
+  const added=item.added*progress,used=Number((item.initial+added).toFixed(1));
+  cover.style.width=(item.key===&#x27;cover&#x27;?added/20*100:50)+&#x27;%&#x27;;
+  senior.style.width=(item.key===&#x27;senior&#x27;?added/20*100:0)+&#x27;%&#x27;;
+  cover.querySelector(&#x27;span&#x27;).style.opacity=item.key===&#x27;cover&#x27;?String(clamp((progress-.25)*2)):&#x27;1&#x27;;
+  senior.querySelector(&#x27;span&#x27;).style.opacity=item.key===&#x27;senior&#x27;?String(clamp((progress-.25)*2)):&#x27;0&#x27;;
+  $(&#x27;gauge-total&#x27;).textContent=used+&#x27;만 원 / 20만 원&#x27;;track.setAttribute(&#x27;aria-valuenow&#x27;,used);
+ }
+ sequence.resets.push(()=&gt;{
+  summary.hidden=false;summary.style.opacity=&#x27;1&#x27;;entry.hidden=true;setGauge(items[0],0);
+  form.setAttribute(&#x27;viewBox&#x27;,fullView.join(&#x27; &#x27;));focus.setAttribute(&#x27;visibility&#x27;,&#x27;hidden&#x27;);
+  demoFields.forEach(field=&gt;$(&#x27;combined-&#x27;+field.key).textContent=[&#x27;amount&#x27;,&#x27;exempt&#x27;].includes(field.key)?&#x27;0&#x27;:&#x27;&#x27;);
+ });
+ function hide(element,name){sequence.add(name,350,progress=&gt;{element.style.opacity=String(1-easeOut(progress));if(progress===1)element.hidden=true})}
+ headingSequence(sequence);
+ sequence.reveal(summary.querySelector(&#x27;h3&#x27;),&#x27;summary title&#x27;,550,&#x27;right&#x27;);
+ summary.querySelectorAll(&#x27;tbody tr&#x27;).forEach((row,index)=&gt;{
+  sequence.reveal(row,&#x27;summary row &#x27;+(index+1),600,&#x27;right&#x27;);
+  sequence.hold(1100,&#x27;read summary row &#x27;+(index+1));
+ });
+ sequence.words(summary.querySelector(&#x27;p&#x27;),&#x27;summary excess excluded&#x27;,220);
+ sequence.hold(4000,&#x27;read summary before entry&#x27;);
+ hide(summary,&#x27;summary to input screen&#x27;);
+ sequence.add(&#x27;show input screen&#x27;,0,()=&gt;{entry.hidden=false});
+ sequence.words(entry.querySelector(&#x27;h2&#x27;),&#x27;input explanation heading&#x27;,220);
+ sequence.reveal(entry.querySelector(&#x27;.limit-gauge&#x27;),&#x27;registered five limit gauge&#x27;,650);
+ sequence.hold(1500,&#x27;read registered five&#x27;);
+ items.forEach((item,itemIndex)=&gt;{
+  const number=itemIndex+1;
+  const values={amount:item.amount,exempt:item.exempt,category:&#x27;연구활동비과세&#x27;,date:&#x27;2026-12-12&#x27;,reason:item.reason};
+  sequence.add(&#x27;prepare entry &#x27;+number,0,()=&gt;{
+   title.textContent=item.title;setGauge(item,0);
+   form.setAttribute(&#x27;viewBox&#x27;,fullView.join(&#x27; &#x27;));focus.setAttribute(&#x27;visibility&#x27;,&#x27;hidden&#x27;);
+   demoFields.forEach(field=&gt;$(&#x27;combined-&#x27;+field.key).textContent=[&#x27;amount&#x27;,&#x27;exempt&#x27;].includes(field.key)?&#x27;0&#x27;:&#x27;&#x27;);
+   $(&#x27;combined-count&#x27;).textContent=&#x27;전체 화면&#x27;;$(&#x27;combined-step&#x27;).textContent=&#x27;입력 전&#x27;;$(&#x27;combined-description&#x27;).textContent=&#x27;전체 화면을 확인한 뒤 항목별로 입력합니다.&#x27;;
+  });
+  sequence.reveal(title,&#x27;entry &#x27;+number+&#x27; title&#x27;,600,&#x27;right&#x27;);
+  sequence.reveal(stage,&#x27;entry &#x27;+number+&#x27; screen&#x27;,650);
+  sequence.hold(1300,&#x27;read entry &#x27;+number+&#x27; overview&#x27;);
+  let previous=fullView;
+  demoFields.forEach((field,index)=&gt;{
+   const from=previous;
+   sequence.add(&#x27;entry &#x27;+number+&#x27; focus &#x27;+field.key,850,progress=&gt;{
+    const eased=reducedMotion.matches?1:easeOut(progress);
+    form.setAttribute(&#x27;viewBox&#x27;,field.view.map((position,i)=&gt;from[i]+(position-from[i])*eased).join(&#x27; &#x27;));focus.setAttribute(&#x27;visibility&#x27;,&#x27;visible&#x27;);
+    [&#x27;x&#x27;,&#x27;y&#x27;,&#x27;width&#x27;,&#x27;height&#x27;].forEach((key,i)=&gt;focus.setAttribute(key,field.box[i]));
+    const label=field.label.split(&#x27; · &#x27;)[1];
+    $(&#x27;combined-step&#x27;).textContent=field.label;$(&#x27;combined-count&#x27;).textContent=(index+1)+&#x27; / &#x27;+demoFields.length;
+    $(&#x27;combined-description&#x27;).textContent=field.key===&#x27;category&#x27;?&#x27;비과세구분에서 연구활동비과세를 선택합니다.&#x27;:label+&#x27;에 &#x27;+values[field.key]+&#x27;을 입력합니다.&#x27;;
+   });
+   const characters=Array.from(values[field.key]);
+   sequence.add(&#x27;entry &#x27;+number+&#x27; input &#x27;+field.key,field.key===&#x27;category&#x27;?550:characters.length*(field.key===&#x27;reason&#x27;?130:240),progress=&gt;{
+    const count=field.key===&#x27;category&#x27;?(progress===1?characters.length:0):Math.floor(progress*characters.length);
+    $(&#x27;combined-&#x27;+field.key).textContent=characters.slice(0,count).join(&#x27;&#x27;);
+   });
+   if(field.key===&#x27;exempt&#x27;){
+    sequence.add(&#x27;entry &#x27;+number+&#x27; fill monthly gauge&#x27;,1800,progress=&gt;{
+     setGauge(item,easeOut(progress));$(&#x27;combined-step&#x27;).textContent=&#x27;월 비과세 한도 반영&#x27;;
+     $(&#x27;combined-description&#x27;).textContent=number===1?&#x27;결보강수당 10만 원을 반영합니다. 남은 비과세 한도는 5만 원입니다.&#x27;:&#x27;수석교사 연구활동비 중 5만 원을 반영해 월 비과세 한도 20만 원을 채웁니다.&#x27;;
+    });
+    sequence.hold(2000,&#x27;read entry &#x27;+number+&#x27; filled gauge&#x27;);
+   }
+   if(field.key===&#x27;category&#x27;)sequence.blink($(&#x27;combined-category&#x27;),3,&#x27;entry &#x27;+number+&#x27; category text blink&#x27;);
+   sequence.hold(600,&#x27;read entry &#x27;+number+&#x27; &#x27;+field.key);previous=field.view;
+  });
+  const last=previous;
+  sequence.add(&#x27;entry &#x27;+number+&#x27; full form confirmation&#x27;,900,progress=&gt;{
+   const eased=reducedMotion.matches?1:easeOut(progress);
+   form.setAttribute(&#x27;viewBox&#x27;,fullView.map((position,i)=&gt;last[i]+(position-last[i])*eased).join(&#x27; &#x27;));focus.setAttribute(&#x27;visibility&#x27;,&#x27;hidden&#x27;);
+   $(&#x27;combined-step&#x27;).textContent=&#x27;입력 완료&#x27;;$(&#x27;combined-description&#x27;).textContent=&#x27;금액 &#x27;+item.amount+&#x27; · 비과세금액 &#x27;+item.exempt+&#x27; · 연구활동비과세&#x27;;$(&#x27;combined-count&#x27;).textContent=&#x27;전체 화면&#x27;;
+  });
+  sequence.hold(4500,&#x27;read completed entry &#x27;+number);
+  if(itemIndex===0)sequence.add(&#x27;switch input entry&#x27;,350,progress=&gt;{stage.style.opacity=String(1-easeOut(progress))});
+ });
+ sequence.reveal(sequence.scene.querySelector(&#x27;.demo-tools&#x27;),&#x27;entry replay control&#x27;,400);
+}
+
+function resourceSequence(sequence) {
+ const scene=sequence.scene;
+ headingSequence(sequence);
+ sequence.words(scene.querySelector(&#x27;.lede&#x27;),&#x27;resource introduction&#x27;,150);
+ sequence.words(scene.querySelector(&#x27;.resource-program&#x27;),&#x27;resource program title&#x27;,220);
+ sequence.words(scene.querySelector(&#x27;.resource-hint&#x27;),&#x27;resource category hint&#x27;,160);
+ const panel=scene.querySelector(&#x27;.resource-qr-panel&#x27;);
+ sequence.prepare(panel);
+ sequence.add(&#x27;resource QR appears&#x27;,650,progress=&gt;{
+  panel.style.visibility=&#x27;visible&#x27;;panel.style.opacity=String(easeOut(progress));
+ });
+ sequence.hold(10000,&#x27;scan resource QR code&#x27;);
+}
+
+
+function uploadSequence(sequence) {
+  const scene = sequence.scene;
+  const worksheet = scene.querySelector(&#x27;.upload-sheet&#x27;);
+  const viewport = worksheet.querySelector(&#x27;.upload-window&#x27;);
+  const table = worksheet.querySelector(&#x27;table&#x27;);
+  const [format, category, exempt] = [&#x27;upload-format&#x27;, &#x27;upload-category&#x27;, &#x27;upload-exempt&#x27;].map($);
+  const columns = table.tHead.rows[1].cells;
+  let focusFrom = null;
+  let focusTo = null;
+  let zoomProgress = 1;
+
+  function camera(column) {
+    const width = viewport.clientWidth;
+    const height = viewport.clientHeight;
+    const tableWidth = table.offsetWidth;
+    const tableHeight = table.offsetHeight;
+    if (!column) {
+      const scale = Math.min(1, width / tableWidth, height / tableHeight);
+      return [(width - tableWidth * scale) / 2, (height - tableHeight * scale) / 2, scale];
+    }
+    const scale = Math.min(1.8, width / (column.offsetWidth + 36), height / tableHeight);
+    const center = column.offsetLeft + column.offsetWidth / 2;
+    const x = Math.min(0, Math.max(width - tableWidth * scale, width / 2 - center * scale));
+    return [x, (height - tableHeight * scale) / 2, scale];
+  }
+
+  function drawCamera() {
+    if (!viewport.clientWidth) return;
+    const from = camera(focusFrom);
+    const to = camera(focusTo);
+    const progress = reducedMotion.matches ? 1 : easeOut(zoomProgress);
+    const [x, y, scale] = to.map((position, index) =&gt; from[index] + (position - from[index]) * progress);
+    table.style.transform = &#x27;translate(&#x27; + x + &#x27;px,&#x27; + y + &#x27;px) scale(&#x27; + scale + &#x27;)&#x27;;
+  }
+
+  sequence.resets.push(() =&gt; {
+    focusFrom = focusTo = null;
+    zoomProgress = 1;
+    delete viewport.dataset.focus;
+    drawCamera();
+  });
+  new ResizeObserver(drawCamera).observe(viewport);
+
+  function zoom(from, to, letter) {
+    sequence.add(&#x27;worksheet zoom &#x27; + letter, 850, progress =&gt; {
+      focusFrom = from;
+      focusTo = to;
+      zoomProgress = progress;
+      viewport.dataset.focus = letter;
+      drawCamera();
+    });
+  }
+
+  function hide(popup) {
+    sequence.add(&#x27;hide worksheet popup&#x27;, 0, () =&gt; { popup.style.visibility = &#x27;hidden&#x27;; });
+  }
+
+  function typeWords(line, name) {
+    sequence.typewriter(line, name, splitText(line).length * 145, { byWord: true });
+  }
+
+  headingSequence(sequence);
+  sequence.reveal(worksheet, &#x27;upload worksheet slide&#x27;, 650, &#x27;right&#x27;);
+  sequence.reveal(format, &#x27;cell format popup&#x27;, 380);
+  sequence.hold(2500, &#x27;read cell format caution&#x27;);
+  hide(format);
+  zoom(null, columns[5], &#x27;F&#x27;);
+  sequence.reveal(category, &#x27;tax category popup&#x27;, 380);
+  typeWords(category.querySelector(&#x27;li:first-child&#x27;), &#x27;type other exemption&#x27;);
+  sequence.hold(750, &#x27;read first code&#x27;);
+  typeWords(category.querySelector(&#x27;li:last-child&#x27;), &#x27;type research activity exemption&#x27;);
+  sequence.hold(2800, &#x27;read tax category popup&#x27;);
+  hide(category);
+  zoom(columns[5], columns[4], &#x27;E&#x27;);
+  sequence.reveal(exempt, &#x27;tax amount popup&#x27;, 380);
+  typeWords(exempt.querySelector(&#x27;p&#x27;), &#x27;type monthly exempt amount caution&#x27;);
+  sequence.hold(3000, &#x27;read monthly exempt amount caution&#x27;);
+}
+
+const builders = [
+  overviewSequence, targetSequence, categorySequence, classificationSequence,
+  registrationSequence,
+  sequence =&gt; demoSequence(sequence, &#x27;demo&#x27;),
+  combinedExemptionSequence,
+  uploadSequence, resourceSequence
+];
+const sequences = slides.map((scene, index) =&gt; {
+  const sequence = new SceneSequence(scene);
+  builders[index](sequence);
+  return sequence.finish();
+});
+const lengths = sequences.map(sequence =&gt; sequence.duration + finalHold);
+const total = lengths.reduce((sum, duration) =&gt; sum + duration, 0);
+
+let current = 0;
+let elapsed = 0;
+let playing = true;
+let ended = false;
+let last = performance.now();
+
+let popupAudioContext = null;
+let popupSoundEnabled = false;
+const popupVoices = new Set();
+const popupSoundCues = sequences.map(sequence =&gt; sequence.events
+  .filter(event =&gt; /^allowance (popup|reappear) \d+$/.test(event.name))
+  .map(event =&gt; event.start + 80));
+
+function playPopupSound() {
+  if (!popupSoundEnabled || !popupAudioContext || popupAudioContext.state !== &#x27;running&#x27;) return;
+  const context = popupAudioContext, now = context.currentTime;
+  const oscillator = context.createOscillator(), gain = context.createGain();
+  oscillator.type = &#x27;sine&#x27;;
+  oscillator.frequency.setValueAtTime(700, now);
+  oscillator.frequency.exponentialRampToValueAtTime(260, now + .09);
+  oscillator.frequency.exponentialRampToValueAtTime(180, now + .15);
+  gain.gain.setValueAtTime(.0001, now);
+  gain.gain.exponentialRampToValueAtTime(.065, now + .009);
+  gain.gain.exponentialRampToValueAtTime(.0001, now + .15);
+  oscillator.connect(gain);gain.connect(context.destination);
+  const voice = { oscillator, gain };
+  popupVoices.add(voice);
+  oscillator.onended = () =&gt; { popupVoices.delete(voice);oscillator.disconnect();gain.disconnect(); };
+  oscillator.start(now);oscillator.stop(now + .17);
+}
+
+function stopPopupSounds() {
+  if (!popupAudioContext) return;
+  const now = popupAudioContext.currentTime;
+  for (const {oscillator,gain} of popupVoices) {
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(.0001, now, .004);
+    oscillator.stop(now + .02);
+  }
+}
+
+function playScenePopupSounds(index, from, to) {
+  if (!popupSoundEnabled || !playing || document.hidden) return;
+  if (popupSoundCues[index].some(time =&gt; time &gt; from &amp;&amp; time &lt;= to)) playPopupSound();
+}
+
+$(&#x27;sound&#x27;).onclick = async () =&gt; {
+  if (popupSoundEnabled) {
+    popupSoundEnabled = false;
+    stopPopupSounds();
+  } else {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!popupAudioContext) popupAudioContext = new AudioContextClass();
+      await popupAudioContext.resume();
+      popupSoundEnabled = popupAudioContext.state === &#x27;running&#x27;;
+      if (popupSoundEnabled) playPopupSound();
+    } catch {
+      popupSoundEnabled = false;
+      $(&#x27;sound&#x27;).title = &#x27;효과음 켜기를 다시 눌러 주세요.&#x27;;
+    }
+  }
+  $(&#x27;sound&#x27;).textContent = popupSoundEnabled ? &#x27;효과음 끄기&#x27; : &#x27;효과음 켜기&#x27;;
+  $(&#x27;sound&#x27;).setAttribute(&#x27;aria-pressed&#x27;, String(popupSoundEnabled));
+};
+
+
+const buttons = slides.map((scene, index) =&gt; {
+  const button = document.createElement(&#x27;button&#x27;);
+  button.className = &#x27;chapter&#x27;;
+  button.innerHTML = &#x27;&lt;b&gt;&#x27; + pad(index + 1) + &#x27;&lt;/b&gt;&#x27; + scene.dataset.name;
+  button.onclick = () =&gt; go(index);
+  $(&#x27;chapters&#x27;).append(button);
+  return button;
+});
+const bars = slides.map(() =&gt; {
+  const track = document.createElement(&#x27;div&#x27;);
+  track.className = &#x27;track&#x27;;
+  const bar = document.createElement(&#x27;i&#x27;);
+  track.append(bar);
+  $(&#x27;tracks&#x27;).append(track);
+  return bar;
+});
+
+function paint() {
+  sequences[current].render(elapsed);
+  bars[current].style.transform = &#x27;scaleX(&#x27; + elapsed / lengths[current] + &#x27;)&#x27;;
+  const previousDuration = lengths.slice(0, current).reduce((sum, duration) =&gt; sum + duration, 0);
+  const label = clock(previousDuration + elapsed) + &#x27; / &#x27; + clock(total);
+  if ($(&#x27;time&#x27;).textContent !== label) $(&#x27;time&#x27;).textContent = label;
+}
+
+function controls() {
+  document.body.classList.toggle(&#x27;paused&#x27;, !playing);
+  $(&#x27;play&#x27;).textContent = ended ? &#x27;↺ 처음부터&#x27; : playing ? &#x27;Ⅱ 일시정지&#x27; : &#x27;▶ 재생&#x27;;
+  $(&#x27;prev&#x27;).disabled = current === 0;
+  $(&#x27;next&#x27;).disabled = current === slides.length - 1;
+}
+
+function go(index) {
+  if (index &lt; 0 || index &gt;= slides.length) return;
+  stopPopupSounds();
+  current = index;
+  elapsed = 0;
+  ended = false;
+  last = performance.now();
+  slides.forEach((scene, sceneIndex) =&gt; {
+    scene.hidden = sceneIndex !== index;
+    if (sceneIndex === index) buttons[sceneIndex].setAttribute(&#x27;aria-current&#x27;, &#x27;step&#x27;);
+    else buttons[sceneIndex].removeAttribute(&#x27;aria-current&#x27;);
+    bars[sceneIndex].style.transform = &#x27;scaleX(&#x27; + (sceneIndex &lt; index ? 1 : 0) + &#x27;)&#x27;;
+  });
+  $(&#x27;folio&#x27;).textContent = pad(index + 1) + &#x27; / &#x27; + pad(slides.length);
+  $(&#x27;page&#x27;).textContent = &#x27;P. &#x27; + pad(index + 1);
+  if (matchMedia(&#x27;(max-width:720px)&#x27;).matches) {
+    const nav = $(&#x27;chapters&#x27;);
+    nav.scrollLeft = buttons[index].offsetLeft - nav.offsetLeft -
+      nav.clientWidth / 2 + buttons[index].offsetWidth / 2;
+  }
+  controls();
+  paint();
+}
+
+function restart() {
+  playing = true;
+  go(0);
+}
+
+function toggle() {
+  if (ended) {
+    restart();
+    return;
+  }
+  playing = !playing;
+  if (!playing) stopPopupSounds();
+  last = performance.now();
+  controls();
+}
+
+$(&#x27;play&#x27;).onclick = toggle;
+$(&#x27;again&#x27;).onclick = restart;
+$(&#x27;prev&#x27;).onclick = () =&gt; go(current - 1);
+$(&#x27;next&#x27;).onclick = () =&gt; go(current + 1);
+for (const id of [&#x27;demo-replay&#x27;, &#x27;combined-replay&#x27;]) {
+  const button = $(id);
+  button.onclick = () =&gt; {
+    playing = true;
+    go(slides.indexOf(button.closest(&#x27;.scene&#x27;)));
+  };
+}
+
+document.addEventListener(&#x27;keydown&#x27;, event =&gt; {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+  if (event.key === &#x27;ArrowRight&#x27; || event.key === &#x27;ArrowLeft&#x27;) {
+    event.preventDefault();
+    go(current + (event.key === &#x27;ArrowRight&#x27; ? 1 : -1));
+  } else if (event.code === &#x27;Space&#x27; &amp;&amp; !event.target.closest(&#x27;button,a&#x27;)) {
+    event.preventDefault();
+    toggle();
+  }
+});
+document.addEventListener(&#x27;visibilitychange&#x27;, () =&gt; { last = performance.now(); if (document.hidden) stopPopupSounds(); });
+
+function tick(now) {
+  if (playing &amp;&amp; !document.hidden) {
+    const previousElapsed = elapsed;
+    elapsed = Math.min(lengths[current], elapsed + Math.max(0, now - last));
+    paint();
+    playScenePopupSounds(current, previousElapsed, elapsed);
+    if (elapsed &gt;= lengths[current]) {
+      if (current &lt; slides.length - 1) go(current + 1);
+      else {
+        playing = false;
+        ended = true;
+        controls();
+      }
+    }
+  }
+  last = now;
+  requestAnimationFrame(tick);
+}
+
+go(0);
+requestAnimationFrame(tick);
+
+&lt;/script&gt;&lt;script&gt;
+(()=&gt;{
+ const content=document.querySelector(&#x27;.frame&#x27;);let previous=0,pending=false;
+ function send(){pending=false;const height=Math.ceil(content.getBoundingClientRect().bottom+12);if(Math.abs(height-previous)&gt;1){previous=height;parent.postMessage({type:&#x27;salary-original-height&#x27;,height},&#x27;*&#x27;)}}
+ function queue(){if(!pending){pending=true;requestAnimationFrame(send)}}
+ new ResizeObserver(queue).observe(content);addEventListener(&#x27;resize&#x27;,queue);addEventListener(&#x27;load&#x27;,queue);queue();
+})();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+
+"></iframe></main></div><script type="application/json" id="motion-data">{"scenes":[],"title":"left","desc":"fade","speed":"normal","order":"text"}</script><script type="application/json" id="tutorial-data">{"section":"salarystudy","category":"급여 실무","title":"나이스 급여외 수당 등록하기","summary":"수당 구분부터 비과세 한도 계산, 개인별 등록과 파일 반영까지 배워요."}</script><script>
+const originalPlayer=document.getElementById('original-player');
+addEventListener('message',event=>{
+ if(event.source!==originalPlayer.contentWindow||!event.data||event.data.type!=='salary-original-height')return;
+ const height=Number(event.data.height);if(Number.isFinite(height)&&height>0&&height<5000)originalPlayer.style.height=height+'px';
+});
+originalPlayer.addEventListener('load',()=>{
+ const content=originalPlayer.contentDocument.querySelector('.frame');
+ if(content)originalPlayer.style.height=Math.ceil(content.getBoundingClientRect().bottom+12)+'px';
+});
+</script></body></html>
