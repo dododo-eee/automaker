@@ -93,7 +93,7 @@ textarea { min-height:80px; resize:vertical; }
         <div class="full">
         <label for="mockFile">목업 이미지 <small>상세 화면 오른쪽에 들어갑니다. 프로그램 화면을 캡처해 올려 주세요. 자동으로 작게 줄여 저장합니다.</small></label>
         <div class="row"><input id="mockFile" type="file" accept="image/png,image/jpeg,image/webp"><button type="button" id="mockClear">이미지 지우기</button></div>
-        <img id="pvMock" alt="들어갈 화면 이미지" hidden style="display:block;width:100%;max-width:450px;border:1px solid #C9CCB8;border-radius:6px"><p class="muted" id="mockInfo">선택한 이미지가 없습니다. 비워 두면 입력한 내용으로 기능 소개 그림을 자동으로 만듭니다.</p>
+        <img id="pvMock" alt="들어갈 화면 이미지" hidden style="display:block;width:100%;max-width:450px;border:1px solid #C9CCB8;border-radius:6px"><p class="muted" id="mockInfo">선택한 이미지가 없습니다. 비워 두면 "화면 이미지 준비 중"으로 보입니다.</p>
         <label for="progHtml">또는 프로그램 파일에서 화면 찍기 <small>프로그램 HTML 파일을 고르면 목업 후보 2개를 만듭니다. 고른 파일은 이 화면 안에서만 실행됩니다. 빈 화면이나 실제 데이터가 보이면 개인정보가 없는지 확인하세요.</small></label>
         <div class="row"><input id="progHtml" type="file" accept=".html,.htm"><button type="button" id="btnShot">후보 2개 만들기</button></div>
         <p class="muted" id="shotInfo"></p>
@@ -167,45 +167,6 @@ textarea { min-height:80px; resize:vertical; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   var mockData = '';
-  /* 이미지가 없을 때 입력한 내용으로 그리는 기능 소개 그림 */
-  function autoMock() {
-    var title = val('title'); if (!title) return '';
-    var feats = $('features').value.split('\n').map(function (s) { return s.replace(/^\s*(\d+[.)]|[-•])\s*/, '').trim(); }).filter(Boolean).slice(0, 4);
-    var c = document.createElement('canvas'); c.width = 900; c.height = 675;
-    var g = c.getContext('2d'), font = '"Noto Sans KR","Malgun Gothic",sans-serif';
-    function box(x, y, w, h, fill, line) { g.fillStyle = fill; g.fillRect(x, y, w, h); if (line) { g.strokeStyle = line; g.lineWidth = 2; g.strokeRect(x, y, w, h); } }
-    function text(t, x, y, size, color, weight, maxW, maxLines) {
-      g.font = weight + ' ' + size + 'px ' + font; g.fillStyle = color;
-      var line = '', n = 0, chars = (String(t).match(/\S+\s*/g) || ['']).reduce(function (o, w) { g.font = weight + ' ' + size + 'px ' + font; return o.concat(g.measureText(w).width > maxW ? Array.from(w) : [w]); }, []); // 낱말 단위 줄바꿈
-      for (var i = 0; i < chars.length; i++) {
-        if (g.measureText(line + chars[i]).width > maxW && line) {
-          n++; if (n === maxLines) { g.fillText(line.slice(0, -1) + '…', x, y); return n; }
-          g.fillText(line, x, y); y += size * 1.4; line = '';
-        }
-        line += chars[i];
-      }
-      g.fillText(line, x, y); return n + 1;
-    }
-    box(0, 0, 900, 675, '#F6F6EA'); box(0, 0, 900, 52, '#CACAB6');
-    ['#8F8F7A', '#A9A993', '#BDBDA8'].forEach(function (col, i) { g.beginPath(); g.fillStyle = col; g.arc(30 + i * 24, 26, 7, 0, 7); g.fill(); });
-    box(0, 52, 900, 136, '#FFFA8A');
-    text(title, 40, 112, 34, '#171717', '800', 820, 1);
-    text(val('summary'), 40, 154, 19, '#3f403a', '500', 820, 1);
-    box(40, 218, 340, 372, '#FFFFFF', '#C9CCB8');
-    g.setLineDash([9, 7]); box(62, 240, 296, 232, '#FBFBF4', '#9D9D6E'); g.setLineDash([]);
-    box(180, 288, 60, 76, '#FFFFFF', '#376962'); box(192, 308, 36, 6, '#376962'); box(192, 326, 36, 6, '#A9C4B8'); box(192, 344, 24, 6, '#A9C4B8');
-    g.textAlign = 'center'; text('파일 넣기', 210, 408, 22, '#171717', '700', 260, 1); text('여기에 자료를 올립니다', 210, 440, 16, '#62645d', '500', 260, 1);
-    box(62, 498, 296, 64, '#D9F99D', '#376962'); text('실행하기', 210, 538, 21, '#171717', '700', 260, 1); g.textAlign = 'left';
-    (feats.length ? feats : ['자료 입력', '자동 정리', '결과 내려받기']).forEach(function (f, i) {
-      var y = 218 + i * 95;
-      box(404, y, 456, 82, '#FFFFFF', '#C9CCB8'); box(424, y + 23, 36, 36, '#EDE890');
-      g.textAlign = 'center'; text(String(i + 1), 442, y + 48, 19, '#171717', '800', 36, 1); g.textAlign = 'left';
-      text(f, 478, y + 36, 18, '#171717', '600', 362, 2);
-    });
-    g.textAlign = 'right'; text('기능 소개 그림 (실제 화면과 다를 수 있습니다)', 860, 640, 16, '#62645d', '500', 820, 1); g.textAlign = 'left';
-    return c.toDataURL('image/jpeg', 0.88);
-  }
-
   function collect() {
     var feats = $('features').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
     return {
@@ -219,7 +180,7 @@ textarea { min-height:80px; resize:vertical; }
       download: val('download'),
       features: feats,
       notes: $('notes').value.trim(),
-      image: mockData || autoMock()
+      image: mockData
     };
   }
 
@@ -300,7 +261,12 @@ textarea { min-height:80px; resize:vertical; }
   function shrinkImage(file, done) {
     var img = new Image(), url = URL.createObjectURL(file);
     img.onload = function () {
-      toPanel(img, function (data) { URL.revokeObjectURL(url); done(data); }); // 잘리지 않게 4:3 칸 안에 전체를 넣음
+      var max = 900, w = img.width, h = img.height;
+      if (w > max) { h = Math.round(h * max / w); w = max; }
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      done(c.toDataURL('image/jpeg', 0.82));
     };
     img.onerror = function () { URL.revokeObjectURL(url); done(''); setStatus('이미지를 읽지 못했습니다.'); };
     img.src = url;
@@ -393,7 +359,7 @@ textarea { min-height:80px; resize:vertical; }
   $('mockClear').addEventListener('click', function () {
     mockData = '';
     $('mockFile').value = '';
-    $('mockInfo').textContent = '선택한 이미지가 없습니다. 비워 두면 입력한 내용으로 기능 소개 그림을 자동으로 만듭니다.';
+    $('mockInfo').textContent = '선택한 이미지가 없습니다. 비워 두면 "화면 이미지 준비 중"으로 보입니다.';
     refresh();
   });
 

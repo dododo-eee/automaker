@@ -311,7 +311,7 @@ var EXTRA_CSS = [
   '.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}',
   '.side>h2:first-child{margin-top:0}',
   '.mock{margin:0;border:1px solid var(--line-strong);border-radius:8px;background:#fff;overflow:hidden;aspect-ratio:4/3}',
-  '.mock img{width:100%;height:100%;object-fit:contain;display:block}',
+  '.mock:not(.mock-empty){aspect-ratio:auto;align-self:start}.mock img{width:100%;height:auto;display:block}',
   '.mock-empty{display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:14px;background:repeating-linear-gradient(45deg,#fff 0 10px,#F6F6EA 10px 20px)}',
   '.item-more{display:inline-flex;align-items:center;margin-right:20px;vertical-align:middle}',
   '.btn.dl{transition:background .15s,color .15s;display:inline-flex;align-items:center;gap:8px}',
