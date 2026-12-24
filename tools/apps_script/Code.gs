@@ -319,18 +319,11 @@ var EXTRA_CSS = [
   '.btn.dl:hover,.btn.dl:focus-visible{background:#D9F99D;color:#171717}',
   '@media (max-width:760px){.split{grid-template-columns:1fr}.page{max-width:880px}}'
 ].join('\n');
-var DL_JS = [
-  '(function(){',
-  'function dlUrl(u){var m=u.match(/drive\\.google\\.com\\/file\\/d\\/([^\\/?#]+)/);return m?"https://drive.google.com/uc?export=download&id="+m[1]:u;}',
-  'document.querySelectorAll("a[data-dl]").forEach(function(a){',
-  '  a.addEventListener("click",function(e){',
-  '    e.preventDefault();',
-  '    var f=document.createElement("iframe");f.hidden=true;f.src=dlUrl(a.href);document.body.appendChild(f);',
-  '    setTimeout(function(){f.remove();},60000);',
-  '  });',
-  '});',
-  '})();'
-].join('\n');
+/** 드라이브 보기 주소를 바로 내려받는 주소로 바꾼다. 다른 주소는 그대로 둔다. */
+function dlUrl_(u) {
+  var m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([^\/?#&]+)/);
+  return m ? 'https://drive.google.com/uc?export=download&id=' + m[1] : String(u);
+}
 
 /** 프로그램 상세 페이지(program/이름.html). 제목은 전체 너비, 아래는 왼쪽 안내·내려받기 / 오른쪽 목업(안내 줄부터). */
 function buildProgramPage_(info) {
@@ -346,7 +339,7 @@ function buildProgramPage_(info) {
     ? '    <p class="lead">' + esc_(info.description).replace(/\n/g, '<br>') + '</p>\n'
     : '';
   var btn = info.download
-    ? '<a class="btn dl" href="' + esc_(info.download) + '" data-dl="1" rel="noopener">' + DL_ICON + '내려받기</a>'
+    ? '<a class="btn dl" href="' + esc_(dlUrl_(info.download)) + '" rel="noopener">' + DL_ICON + '내려받기</a>'
     : '<p class="muted">내려받기 준비 중입니다.</p>';
   var version = info.version ? '<div><dt>버전</dt><dd>' + esc_(info.version) + '</dd></div>' : '';
   var fig = info.image
@@ -368,7 +361,7 @@ function buildProgramPage_(info) {
     feats + notes + '    ' + btn + '\n' +
     '    <p><a class="back" href="../program.html">← 자동화 프로그램 목록</a></p>\n    </div>\n    ' + fig + '\n    </div>\n  </main>\n' +
     '  <footer class="site-footer"><p class="copyright">Copyright © 2026 도똘이. All rights reserved.</p></footer>\n</div>\n' +
-    '<script>\n' + DL_JS + '\n</script>\n</body>\n</html>\n';
+    '</body>\n</html>\n';
 }
 
 /** 튜토리얼 목록용 카드 (aistudy.html, salarystudy.html) */
@@ -407,7 +400,7 @@ function buildAutoRegion_(items) {
   var body = items.map(function (it) {
     var id = esc_(it.id);
     var dl = it.download
-      ? '<a class="item-more dl" href="' + esc_(it.download) + '" data-dl="1" rel="noopener">내려받기</a>'
+      ? '<a class="item-more dl" href="' + esc_(dlUrl_(it.download)) + '" rel="noopener">내려받기</a>'
       : '<span class="item-state">내려받기 준비 중</span>';
     return '  <section class="box" data-id="' + id + '">\n' +
       '    <p class="item-label">' + esc_(it.group || CONFIG.DEFAULT_GROUP) + '</p>\n' +
@@ -420,7 +413,7 @@ function buildAutoRegion_(items) {
       '  </section>\n';
   }).join('');
   return '<style>' + EXTRA_CSS.split('\n').filter(function (l) { return l.indexOf('.page{') !== 0 && l.indexOf('.split') !== 0 && l.indexOf('.mock') !== 0; }).join('\n') + '</style>\n' +
-    body + '<script>\n' + DL_JS + '\n</script>\n';
+    body;
 }
 
 /* ───────── GitHub ───────── */
