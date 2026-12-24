@@ -15,6 +15,14 @@
       "summary": "에듀파인 지출결의나 지급명령에서 정보를 추출하여 급여외수당, 지출내역, 상시 적용제외 명부를 생성",
       "description": "1. 필요 자료: 지출결의나 지급명령 엑셀 시트 (다운로드 방법 참조)\n2. 공무원, 무기직, 계약제 근로자 명단 (건너뛰기 가능, 서식 파일 다운로드 받은 후 작성)\n3. 무기직 공무원 급여명세서 (건너 뛰기 가능, 상시 적용제외 근로자 명단에 포함 원할 시 첨부, 다운로드 방법 참조)",
       "download": "https://drive.google.com/file/d/1J6AoeDLhqznXLkHCz8xWXttd5FFJMrBZ/view?usp=sharing"
+    },
+    {
+      "id": "retirement_temporary",
+      "group": "교육공무직원 퇴직급여 모의재정",
+      "title": "교육공무직원 퇴직급여 모의재정 자동화",
+      "summary": "급여대장을 입력하면 교육공무직 모의재정 파일이 생성됩니다",
+      "description": "필요 자료\n1. 교육청 공문에 첨부 돼 있는 교육공무직 퇴직금 정보\n2. 급여 대장",
+      "download": "https://drive.google.com/file/d/14k6MRgWg4Cu-B0CEpQ5uMs3Q6o7wdRr8/view?usp=sharing"
     }
   ]
 }
