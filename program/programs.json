@@ -19,8 +19,8 @@
     {
       "id": "pseudo_maker_program",
       "group": "개인정보 가리기",
-      "title": "SafeSheet Offline",
-      "summary": "엑셀 서식을 유지하며 여러 파일의 이름·번호·금액을 가명·익명 처리합니다.",
+      "title": "엑셀 가상자료 만들기",
+      "summary": "엑셀 서식은 유지하고 이름·번호·금액·날짜를 바꿉니다.",
       "description": "1. 필요한 엑셀(.xlsx) 파일을 한꺼번에 불러옵니다.\n2. 처리 목적과 방식, 열별 변환 유형 및 숫자·날짜 규칙을 확인합니다.\n3. 가상 데이터 생성 후 매핑 사전과 변환 전·후 미리보기, 점검 결과를 확인합니다.\n4. 변환된 엑셀 파일과 필요한 처리 기록을 내려받습니다.",
       "download": "https://drive.google.com/file/d/1PBm_4BhMjkHdr4JbG5XscBHvK2XM9yrz/view?usp=drivesdk"
     }
