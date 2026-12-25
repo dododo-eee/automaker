@@ -26,6 +26,22 @@ textarea { min-height:80px; resize:vertical; }
 .ok { color:var(--sub); margin:0; }
 .note { font-size:13px; color:var(--sub); margin:8px 0 0; }
 .status { font-size:14px; margin:10px 0 0; min-height:1.6em; }
+/* 결과 시연 화면: 원본 비율을 유지하고 순서를 편집한다. */
+.shot-list{display:grid;gap:16px;margin:16px 0}
+.shot-row{border:1px solid var(--line);border-radius:8px;background:#fff;padding:12px}
+.shot-row img{display:block;width:100%;height:auto;object-fit:contain;border:1px solid var(--line);border-radius:4px}
+.shot-row .row{justify-content:space-between;gap:8px;margin:8px 0}
+.shot-row .row button,.minor{font:inherit;font-weight:700;border:1px solid var(--line-strong);border-radius:4px;background:var(--paper);padding:7px 10px;cursor:pointer}
+.shot-row .row button:disabled{opacity:.45;cursor:default}
+.shot-row input{margin-top:5px}
+.review-check{display:flex;align-items:flex-start;gap:8px;font-weight:400;margin-top:12px}
+.review-check input{width:auto;flex:none;margin-top:5px}
+.gallery-preview{display:grid;gap:16px;margin-top:12px}
+.gallery-preview figure{margin:0}
+.gallery-preview img{display:block;width:100%;height:auto;object-fit:contain;border:1px solid var(--line);border-radius:4px}
+.gallery-preview figcaption{font-weight:700;font-size:14px;margin:7px 0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
 /* 미리보기: 사이트 프로그램 목록과 같은 모양 */
 .pv-box { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:28px 32px; }
 .pv-title { font-family:var(--serif); font-weight:800; font-size:34px; line-height:1.2; margin:0 0 24px; }
@@ -34,12 +50,6 @@ textarea { min-height:80px; resize:vertical; }
 .pv-desc { color:var(--sub); font-size:15px; margin:0; white-space:pre-line; }
 .pv-state { display:inline-block; margin-top:12px; font-size:13px; color:var(--sub); }
 @media (max-width:600px) { .grid { grid-template-columns:1fr; } }
-.cands{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
-.cand{border:2px solid #C9C9B5;border-radius:8px;background:#fff;padding:8px;cursor:pointer;text-align:left;font:inherit}
-.cand img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border:1px solid #E3E3D6;border-radius:4px}
-.cand span{display:block;margin-top:6px;font-weight:700;font-size:14px}
-.cand.on{border-color:#376962;background:#D9F99D}
-@media(max-width:700px){.cands{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -47,6 +57,12 @@ textarea { min-height:80px; resize:vertical; }
   <h1>자동화 프로그램 업데이트 파일 만들기</h1>
   <p class="lead">아래 칸을 채우면 업데이트 파일이 만들어집니다. 드라이브에 올리고 시트에 넣은 뒤 「대기 항목 게시하기」를 누르면, 사이트 자동화 프로그램 목록에 나타납니다.</p>
 
+  <section class="box">
+    <h2>기존 업데이트 파일 불러오기 (선택)</h2>
+    <label for="priorFile">이전에 만든 program-data HTML</label>
+    <input id="priorFile" type="file" accept=".html,.htm">
+    <p class="note" id="priorInfo">기존 파일명과 설명을 가져온 뒤 결과 화면만 교체할 수 있습니다.</p>
+  </section>
   <section class="box">
     <h2>1. 목록에 보일 내용</h2>
     <div class="grid">
@@ -90,16 +106,15 @@ textarea { min-height:80px; resize:vertical; }
         <input id="download" type="url" placeholder="https://">
       </div>
       <div class="full">
-        <div class="full">
-        <label for="mockFile">목업 이미지 <small>상세 화면 오른쪽에 들어갑니다. 프로그램 화면을 캡처해 올려 주세요. 자동으로 작게 줄여 저장합니다.</small></label>
-        <div class="row"><input id="mockFile" type="file" accept="image/png,image/jpeg,image/webp"><button type="button" id="mockClear">이미지 지우기</button></div>
-        <img id="pvMock" alt="들어갈 화면 이미지" hidden style="display:block;width:100%;max-width:450px;border:1px solid #C9CCB8;border-radius:6px"><p class="muted" id="mockInfo">선택한 이미지가 없습니다. 비워 두면 "화면 이미지 준비 중"으로 보입니다.</p>
-        <label for="progHtml">또는 프로그램 파일에서 화면 찍기 <small>프로그램 HTML 파일을 고르면 목업 후보 2개를 만듭니다. 고른 파일은 이 화면 안에서만 실행됩니다. 빈 화면이나 실제 데이터가 보이면 개인정보가 없는지 확인하세요.</small></label>
-        <div class="row"><input id="progHtml" type="file" accept=".html,.htm"><button type="button" id="btnShot">후보 2개 만들기</button></div>
-        <p class="muted" id="shotInfo"></p>
-        <div id="cands" class="cands"></div>
+        <label for="mockFile">실제 프로그램 시연 화면 (최대 5장) <small>가상 자료로 프로그램을 실행하고, 입력·처리·결과 화면을 각각 캡처해 올립니다. 원본 화면 비율을 유지하며 축소하고 잘라내지 않습니다.</small></label>
+        <div class="row"><input id="mockFile" type="file" accept="image/png,image/jpeg,image/webp" multiple><button type="button" class="minor" id="mockClear">전체 지우기</button></div>
+        <p class="note" id="mockInfo" role="status">아직 선택한 이미지가 없습니다.</p>
+        <div id="shotList" class="shot-list"></div>
+        <label class="review-check"><input id="imageReview" type="checkbox" disabled> 모든 이미지가 가상 자료이며 실제 개인정보가 없는 것을 직접 확인했습니다.</label>
+        <p class="note">이미지 속 개인정보는 텍스트 검사로 확인할 수 없습니다. 반드시 시연 자료만 사용하세요.</p>
       </div>
-      <label for="features">주요 기능 <small>한 줄에 하나씩. 최대 8줄.</small></label>
+      <div class="full">
+        <label for="features">주요 기능 <small>한 줄에 하나씩. 최대 8줄.</small></label>
         <textarea id="features"></textarea>
       </div>
       <div class="full">
@@ -128,6 +143,8 @@ textarea { min-height:80px; resize:vertical; }
       <h3 class="pv-sub" id="pvSummary">한 줄 설명</h3>
       <p class="pv-desc" id="pvDesc"></p>
       <span class="pv-state" id="pvState">내려받기 준비 중</span>
+      <h3>프로그램 시연 화면 (상세 페이지)</h3>
+      <div class="gallery-preview" id="pvGallery"></div>
     </div>
   </section>
 
@@ -150,11 +167,11 @@ textarea { min-height:80px; resize:vertical; }
     <div class="row" style="margin-top:14px">
       <button class="btn" id="btnSend" type="button">드라이브·시트로 보내기</button>
     </div>
+    <p class="note">기존 Apps Script도 0~1장은 게시할 수 있습니다. 여러 장을 게시하려면 갤러리 지원 버전(Code.gs)으로 먼저 배포하세요. 보내기 전에 버전을 확인합니다.</p>
     <p class="status" id="status" role="status"></p>
   </section>
 </div>
 
-<script src="vendor/html2canvas.min.js"></script>
 <script>
 (function () {
   var SEND_KEY = 'programBuilder.send';
@@ -166,7 +183,8 @@ textarea { min-height:80px; resize:vertical; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-  var mockData = '';
+  var screenshots = [], shotBusy = false;
+  var MAX_IMAGES = 5, MAX_BYTES = 2 * 1024 * 1024, MAX_IMAGE_CHARS = 700000;
   function collect() {
     var feats = $('features').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
     return {
@@ -180,7 +198,8 @@ textarea { min-height:80px; resize:vertical; }
       download: val('download'),
       features: feats,
       notes: $('notes').value.trim(),
-      image: mockData
+      screenshots: screenshots.map(function(s) { return {src:s.src, caption:s.caption}; }),
+      image: screenshots.length===1 ? screenshots[0].src : '' // 구형 게시기와도 한 장은 호환
     };
   }
 
@@ -230,6 +249,10 @@ textarea { min-height:80px; resize:vertical; }
     var fn = fileName();
     if (!fn) list.push('파일 이름을 적으세요.');
     else if (!/^[A-Za-z0-9_-]+\.html$/.test(fn)) list.push('파일 이름은 영문, 숫자, _, -만 쓸 수 있습니다.');
+    if (shotBusy) list.push('이미지를 처리 중입니다. 잠시 기다리세요.');
+    if (d.screenshots.length && !$('imageReview').checked) list.push('시연 화면에 실제 개인정보가 없음을 확인하세요.');
+    if (d.screenshots.some(function(s) { return !s.caption.trim(); })) list.push('각 시연 화면의 설명을 적으세요.');
+    if (new Blob([buildHtml(d)]).size > MAX_BYTES) list.push('업데이트 파일이 2MB를 넘습니다. 이미지 수나 용량을 줄이세요.');
     if (d.title || d.summary || d.description) {
       piiHits(buildHtml(d)).forEach(function (h) { list.push('개인정보로 보이는 값이 있습니다: ' + h); });
     }
@@ -246,7 +269,7 @@ textarea { min-height:80px; resize:vertical; }
     $('pvGroup').textContent = d.group || '분류';
     $('pvSummary').textContent = d.summary || '한 줄 설명';
     $('pvDesc').textContent = d.description;
-    $('pvMock').hidden = !d.image; if (d.image) $('pvMock').src = d.image;
+    renderPreview(d.screenshots);
     $('pvState').textContent = d.download ? '내려받기' : '내려받기 준비 중';
     return list;
   }
@@ -258,115 +281,88 @@ textarea { min-height:80px; resize:vertical; }
   $('sendUrl').addEventListener('change', function () {
     localStorage.setItem(SEND_KEY, JSON.stringify({ url: $('sendUrl').value.trim() }));
   });
-  function shrinkImage(file, done) {
-    var img = new Image(), url = URL.createObjectURL(file);
-    img.onload = function () {
-      var max = 900, w = img.width, h = img.height;
-      if (w > max) { h = Math.round(h * max / w); w = max; }
-      var c = document.createElement('canvas'); c.width = w; c.height = h;
-      c.getContext('2d').drawImage(img, 0, 0, w, h);
-      URL.revokeObjectURL(url);
-      done(c.toDataURL('image/jpeg', 0.82));
-    };
-    img.onerror = function () { URL.revokeObjectURL(url); done(''); setStatus('이미지를 읽지 못했습니다.'); };
-    img.src = url;
-  }
-  function snap(doc, win, opts) {
-    return html2canvas(doc.body, Object.assign({ backgroundColor: '#FFFFFF', scale: 1, useCORS: true, logging: false, width: 1280, windowWidth: 1280 }, opts));
-  }
-  function toPanel(canvas, done) {
-    // 4:3 칸(900 × 675)에 맞춰 가운데 정렬
-    var W = 900, H = 675, c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    var g = c.getContext('2d');
-    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
-    var k = Math.min(W / canvas.width, H / canvas.height);
-    var dw = canvas.width * k, dh = canvas.height * k;
-    g.drawImage(canvas, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    done(c.toDataURL('image/jpeg', 0.85));
-  }
-  var shotBusy = false;
-  function makeCandidates(html, done) {
-    var frame = document.createElement('iframe');
-    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
-    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;height:960px;border:0';
-    frame.srcdoc = html;
-    document.body.appendChild(frame);
-    frame.onload = function () {
-      setTimeout(function () {
-        var doc = frame.contentDocument, win = frame.contentWindow;
-        var H = Math.min(4000, Math.max(960, doc.body.scrollHeight));
-        frame.style.height = H + 'px';
-        setTimeout(function () {
-          Promise.all([snap(doc, win, { windowHeight: 960, height: 960 }), snap(doc, win, { windowHeight: H, height: H })])
-            .then(function (cs) {
-              var out = [];
-              toPanel(cs[0], function (a) { out.push({ name: '후보 A · 상단 화면', data: a }); });
-              toPanel(cs[1], function (b) { out.push({ name: '후보 B · 전체 화면 축소', data: b }); });
-              frame.remove();
-              done(null, out);
-            })
-            .catch(function (e) { frame.remove(); done(e); });
-        }, 300);
-      }, 1200);
-    };
-  }
-  function showCandidates(list) {
-    var box = $('cands');
-    box.innerHTML = '';
-    list.forEach(function (c) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'cand'; b.setAttribute('aria-label', c.name + ' 선택');
-      b.innerHTML = '<img alt=""><span></span>';
-      b.querySelector('img').src = c.data;
-      b.querySelector('span').textContent = c.name + ' 사용';
-      b.addEventListener('click', function () {
-        mockData = c.data;
-        Array.prototype.forEach.call(box.children, function (x) { x.classList.remove('on'); });
-        b.classList.add('on');
-        $('mockInfo').textContent = '선택됨: ' + c.name;
-        refresh();
-      });
-      box.appendChild(b);
+  function renderPreview(list) {
+    var gallery = $('pvGallery'); gallery.replaceChildren();
+    list.forEach(function(s, i) {
+      var fig=document.createElement('figure'), img=document.createElement('img'), caption=document.createElement('figcaption');
+      img.src=s.src; img.alt=s.caption || '시연 화면 '+(i+1);
+      caption.textContent=(i+1)+'. '+(s.caption||'설명을 입력하세요');
+      fig.append(img,caption); gallery.append(fig);
     });
+    if (!list.length) gallery.textContent='시연 화면 준비 중';
   }
-  $('btnShot').addEventListener('click', function () {
-    var f = $('progHtml').files[0];
-    if (!f) { $('shotInfo').textContent = '프로그램 HTML 파일을 먼저 고르세요.'; return; }
-    if (shotBusy) return;
-    if (typeof html2canvas === 'undefined') { $('shotInfo').textContent = '화면 찍기 도구를 불러오지 못했습니다. tools/vendor 폴더를 확인하세요.'; return; }
-    shotBusy = true;
-    $('shotInfo').textContent = '후보를 만드는 중입니다. 잠시 기다려 주세요...';
-    f.text().then(function (html) {
-      makeCandidates(html, function (err, list) {
-        shotBusy = false;
-        if (err) { $('shotInfo').textContent = '화면을 찍지 못했습니다: ' + err.message; return; }
-        $('shotInfo').textContent = '마음에 드는 후보를 누르면 목업으로 들어갑니다.';
-        showCandidates(list);
-      });
+  function redrawShots(resetReview) {
+    if (resetReview) $('imageReview').checked=false;
+    $('imageReview').disabled=!screenshots.length;
+    var list=$('shotList'); list.replaceChildren();
+    screenshots.forEach(function(s,i) {
+      var box=document.createElement('div'), img=document.createElement('img'), row=document.createElement('div'), label=document.createElement('label'), caption=document.createElement('input');
+      box.className='shot-row'; row.className='row'; img.src=s.src; img.alt='시연 화면 '+(i+1);
+      var name=document.createElement('strong'); name.textContent='화면 '+(i+1);row.append(name);
+      function control(text,disabled,run) { var b=document.createElement('button'); b.type='button'; b.textContent=text; b.disabled=disabled; b.addEventListener('click',run); row.append(b); }
+      function move(step){ var other=i+step; [screenshots[i],screenshots[other]]=[screenshots[other],screenshots[i]]; redrawShots(false); }
+      control('위로',i===0,function(){move(-1)});control('아래로',i===screenshots.length-1,function(){move(1)});
+      control('삭제',false,function(){screenshots.splice(i,1);redrawShots(true)});
+      label.textContent='화면 설명';label.htmlFor='caption'+i;caption.id='caption'+i;caption.type='text';caption.maxLength=120;caption.value=s.caption;caption.placeholder='예: 2. 지급액 및 공제 합계 확인';
+      caption.addEventListener('input',function(){s.caption=caption.value;refresh()});
+      box.append(img,row,label,caption);list.append(box);
     });
-  });
-
-  $('mockFile').addEventListener('change', function () {
-    var f = this.files[0];
-    if (!f) return;
-    shrinkImage(f, function (data) {
-      mockData = data;
-      $('mockInfo').textContent = data ? '이미지를 넣었습니다: ' + f.name : '선택한 이미지가 없습니다.';
-      refresh();
-    });
-  });
-  $('mockClear').addEventListener('click', function () {
-    mockData = '';
-    $('mockFile').value = '';
-    $('mockInfo').textContent = '선택한 이미지가 없습니다. 비워 두면 "화면 이미지 준비 중"으로 보입니다.';
+    $('mockInfo').textContent=screenshots.length+' / '+MAX_IMAGES+'장 · 업데이트 파일 '+Math.ceil(new Blob([buildHtml(collect())]).size/1024).toLocaleString()+'KB (최대 2MB)';
     refresh();
+  }
+  function loadImage(file) {
+    return new Promise(function(resolve,reject) {
+      if(!/^image\/(png|jpeg|webp)$/.test(file.type)) return reject(new Error('PNG, JPG, WebP 이미지만 선택하세요.'));
+      var img=new Image(), url=URL.createObjectURL(file);
+      img.onerror=function(){URL.revokeObjectURL(url);reject(new Error(file.name+' 이미지를 읽지 못했습니다.'))};
+      img.onload=function(){
+        URL.revokeObjectURL(url);
+        var c=document.createElement('canvas'), g=c.getContext('2d'), max=1600;
+        for(var attempt=0;attempt<8;attempt++){
+          var ratio=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+          c.width=Math.max(1,Math.round(img.naturalWidth*ratio));c.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+          g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+          var data=c.toDataURL('image/jpeg',0.9-attempt*0.025);
+          if(data.length<=MAX_IMAGE_CHARS){resolve({src:data,caption:''});return}
+          max=Math.round(max*.85);
+        }
+        reject(new Error('이미지 용량을 줄여 다시 선택하세요.'));
+      };
+      img.src=url;
+    });
+  }
+  $('mockFile').addEventListener('change',async function(){
+    var incoming=Array.from(this.files);this.value='';
+    if(!incoming.length||shotBusy)return;
+    if(screenshots.length+incoming.length>MAX_IMAGES){setStatus('한 번에 최대 '+MAX_IMAGES+'장까지 넣을 수 있습니다.');return}
+    shotBusy=true;$('mockFile').disabled=true;refresh();
+    try{
+      var next=await Promise.all(incoming.map(loadImage));
+      screenshots=screenshots.concat(next);
+      if(new Blob([buildHtml(collect())]).size>MAX_BYTES){screenshots.splice(screenshots.length-next.length);throw new Error('업데이트 파일이 2MB를 넘습니다. 이미지 수를 줄여 주세요.')}
+      redrawShots(true);setStatus('시연 화면을 추가했습니다. 설명을 적고 가상 자료 여부를 확인하세요.');
+    }catch(e){setStatus(e.message)}finally{shotBusy=false;$('mockFile').disabled=false;refresh()}
   });
-
+  $('mockClear').addEventListener('click',function(){if(shotBusy)return;screenshots=[];redrawShots(true)});
+  $('imageReview').addEventListener('change',refresh);
+  $('priorFile').addEventListener('change',async function(){
+    var f=this.files[0];this.value='';if(!f)return;
+    try{
+      var raw=await f.text(), parsed=new DOMParser().parseFromString(raw,'text/html'), data=JSON.parse(parsed.getElementById('program-data').textContent);
+      if(data.section!=='program'||!data.title||!data.summary)throw new Error('프로그램 업데이트 파일을 선택하세요.');
+      var old=Array.isArray(data.screenshots)?data.screenshots:(data.image?[{src:data.image,caption:'프로그램 화면'}]:[]);
+      if(old.length>MAX_IMAGES||old.some(function(x){return !x||typeof x.src!=='string'||!(/^(https:\/\/[^\s"'<>]+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/.test(x.src))||x.src.length>MAX_IMAGE_CHARS}))throw new Error('기존 이미지 형식 또는 개수를 확인하세요.');
+      ['group','title','summary','description','version','updated','download','notes'].forEach(function(k){$(k).value=data[k]||''});
+      $('features').value=Array.isArray(data.features)?data.features.join('\n'):'';
+      $('fileName').value=f.name.replace(/\.html$/i,'');
+      screenshots=old.map(function(x){return {src:x.src,caption:String(x.caption||'프로그램 화면').slice(0,120)}});
+      redrawShots(true);$('priorInfo').textContent='불러옴: '+f.name;
+    }catch(e){$('priorInfo').textContent='불러오지 못했습니다: '+e.message}
+  });
   Array.prototype.forEach.call(document.querySelectorAll('input, textarea'), function (el) {
     el.addEventListener('input', refresh);
   });
-  refresh();
+  redrawShots(true);
 
   $('btnDownload').addEventListener('click', function () {
     var d = collect();
@@ -379,7 +375,7 @@ textarea { min-height:80px; resize:vertical; }
     a.href = url; a.download = fn;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-    setStatus(fn + ' 파일을 내려받았습니다.');
+    setStatus(fn + ' 파일을 내려받았습니다.' + (d.screenshots.length>1?' 여러 장을 게시하기 전에 Apps Script를 업데이트하세요.':''));
   });
 
   $('btnSend').addEventListener('click', function () {
@@ -392,11 +388,15 @@ textarea { min-height:80px; resize:vertical; }
     var fn = fileName();
     $('btnSend').disabled = true;
     setStatus('보내는 중입니다…');
-    fetch(url, {
+    var capUrl=new URL(url);capUrl.searchParams.set('capabilities','program-gallery');
+    var ready=d.screenshots.length>1 ? fetch(capUrl.href,{method:'GET',cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return {ok:false}}) : Promise.resolve({ok:true,programGallery:2});
+    ready.then(function(cap){
+      if(!cap.ok || cap.programGallery!==2)throw new Error('Apps Script 갤러리 지원 버전으로 먼저 배포하세요. 게시 대기 줄은 변경되지 않았습니다.');
+      return fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ key: key, fileName: fn, html: buildHtml(d) })
-    }).then(function (r) { return r.json(); })
+    }); }).then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j.ok) throw new Error(j.message || '알 수 없는 오류');
         setStatus(fn + ' 드라이브에 올렸습니다. (' + (j.message || '') + ') 시트 줄이 「대기」가 되면 「대기 항목 게시하기」를 누르세요.');
