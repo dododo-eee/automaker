@@ -37,46 +37,6 @@ a { color: inherit; }
   gap: 40px;
   align-items: center;
 }
-.hero-eyebrow { font-weight: 700; font-size: 14px; margin: 0 0 16px; }
-.hero h1 {
-  font-family: var(--serif);
-  font-weight: 800;
-  font-size: clamp(45px, 6.2vw, 77px);
-  line-height: 1.14;
-  letter-spacing: -0.02em;
-  margin: 0 0 20px;
-}
-.hero-desc { color: var(--sub); font-size: 17px; margin: 0; max-width: 30em; }
-
-/* 히어로 오른쪽 예시 */
-.sample {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 28px;
-  box-shadow: 0 10px 30px rgba(25, 26, 18, 0.08);
-}
-.sample-top { font-size: 12px; font-weight: 700; color: var(--sub); margin: 0 0 14px; }
-.sample-title { font-family: var(--serif); font-weight: 800; font-size: 26px; line-height: 1.25; margin: 0 0 18px; }
-.sample ol { list-style: none; margin: 0; padding: 0; }
-.sample li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
-.sample li b { font-size: 15px; }
-.sample li small { display: block; color: var(--sub); font-size: 13px; }
-.num-lime {
-  flex: none; width: 24px; height: 24px;
-  background: var(--lime); color: var(--ink);
-  font-weight: 800; font-size: 13px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 3px;
-  transform: translateY(5px);
-}
-.num-blue { flex: none; min-width: 34px; color: var(--blue); font-weight: 800; font-size: 22px; line-height: 1; transform: translateY(2px); }
-.sample-bar { height: 4px; background: var(--outer); border-radius: 2px; margin-top: 16px; overflow: hidden; }
-.sample-bar span { display: block; height: 100%; width: 38%; background: var(--blue); }
-.stat-num { font-family: var(--serif); font-weight: 800; font-size: 64px; line-height: 1; margin: 0; }
-.stat-unit { font-size: 18px; font-weight: 700; margin-left: 4px; }
-.stat-cats { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
-.stat-cats li { font-size: 13px; font-weight: 700; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; }
 
 /* 2. 헤더: 히어로 바로 아래에 붙인다 */
 .site-header {
@@ -172,9 +132,15 @@ a { color: inherit; }
 .site-footer a { color: var(--ink); }
 .copyright { margin-top: 4px !important; }
 
-/* 히어로 그림: images/hero_페이지.jpg 가 있으면 히어로 배경으로 깐다 (없으면 레몬 단색) */
-.hero.has-art { background-image: var(--hero-art); background-size: cover; background-position: right center; background-repeat: no-repeat; }
-.hero.has-art .sample { display: none; }
+/* 홈 히어로: 박스로 쌓은 사이트 주소 (hero_domain.js) */
+.hero.hero-domain { position: relative; display: block; padding: 0; aspect-ratio: 1088 / 540; }
+.domain-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.domain-pause { position: absolute; right: 10px; bottom: 10px; width: 32px; height: 32px; padding: 9px; border: 0; background: transparent; cursor: pointer; }
+.domain-pause svg { display: block; width: 14px; height: 14px; fill: var(--ink); }
+.domain-pause .i-play, .domain-pause[aria-pressed="true"] .i-pause { display: none; }
+.domain-pause[aria-pressed="true"] .i-play { display: inline; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .domain-pause { display: none; } }
 
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
@@ -186,7 +152,7 @@ a { color: inherit; }
 }
 @media (max-width: 560px) {
   .page { padding: 10px; }
-  .hero h1 { font-size: 38px; }
+  .hero.hero-domain { aspect-ratio: 1 / 1.02; }
   .site-header { padding: 0 16px; gap: 0; }
   .brand { padding: 12px 0 0; }
   .site-nav { gap: 0 18px; }
@@ -199,22 +165,11 @@ a { color: inherit; }
 <div class="page">
 
   <div class="top">
-    <section class="hero" data-art="images/hero_home.jpg">
-    <div>
-      <p class="hero-eyebrow">행정실 업무 안내</p>
-      <h1>보고 따라 하면<br>바로 되는 업무</h1>
-      <p class="hero-desc">업무 자동화 프로그램과 AI·급여 업무 안내를 한곳에 모았습니다. 안내는 단계별로 자동 재생되어 화면을 보며 그대로 따라 할 수 있습니다.</p>
-    </div>
-    <div class="sample" aria-label="튜토리얼 화면 예시">
-      <p class="sample-top">튜토리얼 미리보기</p>
-      <p class="sample-title">세 단계로<br>따라 해 보세요.</p>
-      <ol>
-        <li><span class="num-lime">1</span><span><b>자료 준비하기</b><small>필요한 화면과 파일을 확인합니다.</small></span></li>
-        <li><span class="num-lime">2</span><span><b>화면 따라 하기</b><small>표시된 곳을 차례로 누릅니다.</small></span></li>
-        <li><span class="num-lime">3</span><span><b>결과 확인하기</b><small>마지막 화면과 비교합니다.</small></span></li>
-      </ol>
-      <div class="sample-bar"><span></span></div>
-    </div>
+    <section class="hero hero-domain">
+    <h1 class="visually-hidden">클릭.서울 www.click.seoul.kr</h1>
+    <canvas class="domain-art" data-domain-art aria-hidden="true"></canvas>
+    <button class="domain-pause" type="button" data-domain-pause aria-pressed="false" aria-label="움직임 멈추기"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4 2.5h2.6v11H4zM9.4 2.5H12v11H9.4z"/><path class="i-play" d="M4 2.2v11.6L13.6 8z"/></svg></button>
+    <noscript><img class="domain-art" src="images/hero_domain.png" alt=""></noscript>
     </section>
 
     <header class="site-header">
@@ -276,15 +231,6 @@ a { color: inherit; }
   </footer>
 </div>
 
-<script>
-// 히어로 그림 파일이 있을 때만 배경으로 쓴다
-(function () {
-  var hero = document.querySelector('.hero[data-art]');
-  if (!hero || window.matchMedia('(max-width: 880px)').matches) return;
-  var img = new Image();
-  img.onload = function () { hero.style.setProperty('--hero-art', 'url("' + img.src + '")'); hero.classList.add('has-art'); };
-  img.src = hero.getAttribute('data-art');
-})();
-</script>
+<script src="hero_domain.js"></script>
 </body>
 </html>

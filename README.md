@@ -6,7 +6,8 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `index.html` | 홈 (히어로는 별도 디자인을 받아 교체 예정) |
+| `index.html` | 홈 |
+| `hero_domain.js` | 홈 히어로 그래픽. 박스가 쌓여 `클릭.서울`과 `www.click.seoul.kr`이 되고 여러 폰트로 바뀐다 |
 | `program.html` | 자동화 프로그램 |
 | `aistudy.html` | AI 스터디 목록. `<!-- AUTO_LIST_START -->` ~ `<!-- AUTO_LIST_END -->` 사이에 카드가 자동으로 들어간다 |
 | `salarystudy.html` | 급여 스터디 목록 (같은 구조) |
@@ -15,7 +16,7 @@
 
 ## 히어로 그림 (`images/`)
 
-`hero_home.jpg`, `hero_program.jpg`, `hero_aistudy.jpg`, `hero_salarystudy.jpg`를 올리면 각 페이지 히어로 배경으로 나온다. 파일이 없으면 레몬 단색으로 나온다.
+`hero_program.jpg`, `hero_aistudy.jpg`, `hero_salarystudy.jpg`를 올리면 각 페이지 히어로 배경으로 나온다. 파일이 없으면 레몬 단색으로 나온다. 홈은 그림 파일 대신 `hero_domain.js`를 쓴다.
 
 ## 도구 (`tools/`)
 
